@@ -1,4 +1,4 @@
-# 把 src\index.html 发布到豆包托管应用 app_17mhe8fvus6
+﻿# 把 src\index.html 发布到豆包托管应用 app_17mhe8fvus6
 # 用法：powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot

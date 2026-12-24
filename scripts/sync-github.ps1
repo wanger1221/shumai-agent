@@ -1,4 +1,4 @@
-# 把本仓库的修改提交并同步到 GitHub（每次修改后运行）
+﻿# 把本仓库的修改提交并同步到 GitHub（每次修改后运行）
 # 用法：powershell -ExecutionPolicy Bypass -File scripts\sync-github.ps1 -Message "feat: 改了什么"
 # 凭据来源（按顺序）：$env:GITHUB_TOKEN -> 仓库根目录 .github_token -> 本机 Git 凭据管理器（已 github 登录过即可）
 param([Parameter(Mandatory = $true)][string]$Message)
