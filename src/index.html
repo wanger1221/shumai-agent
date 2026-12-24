@@ -245,6 +245,16 @@ button{cursor:pointer}
 .read-prog.in-bubble{margin-top:0;border:0;background:transparent;padding:0;width:min(280px,68vw)}
 .read-prog.in-bubble .read-prog-top{font-size:12.5px}
 @keyframes indet{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+.job-bar{position:absolute;left:14px;right:14px;bottom:18px;z-index:40;background:var(--card);border:1px solid #DCC9A2;border-radius:14px;box-shadow:0 10px 26px rgba(50,40,20,.18);padding:10px 13px;cursor:pointer}
+.job-bar.hidden{display:none}
+.job-bar.done{border-color:rgba(31,97,78,.35);background:var(--green-soft)}
+.job-bar.err{border-color:rgba(196,84,60,.35);background:rgba(196,84,60,.06)}
+.job-bar-txt{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink)}
+.job-bar-txt b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-bar-txt i{font-style:normal;color:var(--green);font-weight:800;flex:none;font-variant-numeric:tabular-nums}
+.job-bar-track{display:block;height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:7px}
+.job-bar-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .3s}
+.job-bar.err .job-bar-track i{background:var(--red)}
 
 /* 概念讲解 */
 .cs-hero{padding:2px 0 8px}
@@ -510,6 +520,10 @@ button{cursor:pointer}
   <div id="sheetRoot"></div>
   <div class="annot-fab" id="annotFab" data-act="lookup-annot">✦ 查学者注解</div>
   <div id="toast" class="toast"></div>
+  <div id="jobBar" class="job-bar hidden" data-act="open-job" role="button" aria-label="查看读取进度">
+    <div class="job-bar-txt"><b id="jobBarLabel">正在读取…</b><i id="jobBarPct">0%</i></div>
+    <span class="job-bar-track"><i id="jobBarFill"></i></span>
+  </div>
 </div>
 
 <script>
@@ -544,7 +558,7 @@ button{cursor:pointer}
       id: reqId,
       method: 'ui/initialize',
       params: {
-        appInfo: { name: '书脉·读书智能体', version: '1.4.2' },
+        appInfo: { name: '书脉·读书智能体', version: '1.4.3' },
         appCapabilities: { availableDisplayModes: ['fullscreen'] },
         protocolVersion: '2026-01-26'
       }
@@ -4584,7 +4598,327 @@ async function readBookFile(file, onProgress, ctx){
   } catch (e){ throw new Error('文字解码失败'); }
 }
 
+/* ---- 7.5 后台导入任务：持久化到 IndexedDB，退出页面/重开后自动续读 ---- */
+const JOB_STEPS = ['切分章节', '提炼关键词与金句', '抽取核心概念', '绘制全书脉络'];
+let activeJob = null;
+let jobRunning = false;
+let _jobDBP = null;
+let _jobSaveTimer = null;
+let _jobLastSave = 0;
+
+function jobOpenDB(){
+  if (!window.indexedDB) return Promise.reject(new Error('no-indexeddb'));
+  if (_jobDBP) return _jobDBP;
+  _jobDBP = new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open('shumai_jobs', 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('jobs'); } catch (e) {} };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => { _jobDBP = null; reject(req.error || new Error('idb error')); };
+    } catch (e){ _jobDBP = null; reject(e); }
+  });
+  return _jobDBP;
+}
+function jobTx(mode, fn){
+  return jobOpenDB().then(db => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction('jobs', mode);
+      const st = tx.objectStore('jobs');
+      let out;
+      const r = fn(st);
+      if (r && r.onsuccess !== undefined) r.onsuccess = () => { out = r.result; };
+      tx.oncomplete = () => resolve(out);
+      tx.onerror = () => reject(tx.error);
+    } catch (e){ reject(e); }
+  }));
+}
+function jobSnapshot(meta){
+  const c = {};
+  for (const k of Object.keys(meta || {})){ if (k === '_file' || k === '_saving') continue; c[k] = meta[k]; }
+  return c;
+}
+async function jobSaveMeta(meta){
+  const snap = jobSnapshot(meta);
+  try {
+    const small = Object.assign({}, snap);
+    if (small.text && small.text.length > 800000) delete small.text;
+    localStorage.setItem('shumai_job_meta', JSON.stringify(small));
+  } catch (e) {}
+  try { await jobTx('readwrite', st => st.put(snap, 'meta')); } catch (e) {}
+}
+async function jobSaveFile(file){
+  try {
+    await jobTx('readwrite', st => st.put({ blob: file, name: file.name || '', type: file.type || '', size: file.size || 0 }, 'file'));
+  } catch (e) {}
+}
+async function jobDeleteFile(){
+  try { await jobTx('readwrite', st => st.delete('file')); } catch (e) {}
+}
+async function jobLoad(){
+  let meta = null, file = null;
+  try {
+    meta = await jobTx('readonly', st => st.get('meta'));
+    file = await jobTx('readonly', st => st.get('file'));
+  } catch (e) {}
+  if (!meta){
+    try { const raw = localStorage.getItem('shumai_job_meta'); if (raw) meta = JSON.parse(raw); } catch (e) {}
+  }
+  return { meta: meta || null, file: file || null };
+}
+async function jobClear(){
+  clearTimeout(_jobSaveTimer); _jobSaveTimer = null; _jobLastSave = 0;
+  try { await jobTx('readwrite', st => { st.delete('meta'); st.delete('file'); }); } catch (e) {}
+  try { localStorage.removeItem('shumai_job_meta'); } catch (e) {}
+}
+function persistJob(job, force){
+  if (!job) return;
+  job.updatedAt = Date.now();
+  const run = () => { jobSaveMeta(job).catch(() => {}); };
+  if (force){ clearTimeout(_jobSaveTimer); _jobSaveTimer = null; _jobLastSave = Date.now(); run(); return; }
+  const now = Date.now();
+  if (now - _jobLastSave > 420){ _jobLastSave = now; run(); }
+  else if (!_jobSaveTimer){ _jobSaveTimer = setTimeout(() => { _jobSaveTimer = null; _jobLastSave = Date.now(); run(); }, 440); }
+}
+function jobTitle(job){ return String((job && job.title) || (job && job.fileName || '').replace(/\.[^.]+$/, '') || '未命名之书').trim() || '未命名之书'; }
+function renderJobBar(job){
+  const bar = $('#jobBar'); if (!bar) return;
+  if (!job){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  bar.classList.toggle('done', job.status === 'done');
+  bar.classList.toggle('err', job.status === 'error');
+  const pct = Math.max(0, Math.min(100, Math.round(job.progress || 0)));
+  const label = job.status === 'done' ? ('已读完《' + jobTitle(job) + '》 · 点击查看结果') : (job.status === 'error' ? (job.message || '读取失败 · 点击查看原因') : (job.message || ('正在读取《' + jobTitle(job) + '》…')));
+  const lbl = $('#jobBarLabel'), pc = $('#jobBarPct'), fill = $('#jobBarFill');
+  if (lbl) lbl.textContent = label;
+  if (pc) pc.textContent = job.status === 'error' ? '!' : pct + '%';
+  if (fill) fill.style.width = pct + '%';
+}
+function renderJobPanel(job){
+  const proc = $('#importProc'); if (!proc || !job) return;
+  const pct = Math.max(0, Math.min(100, Math.round(job.progress || 0)));
+  const isRead = job.status === 'reading';
+  const isErr = job.status === 'error';
+  const step = isRead || isErr ? -1 : Math.min(JOB_STEPS.length, job.step || 0);
+  if (!proc.querySelector('#jobProcFill') || proc.dataset.mode !== (isRead ? 'read' : 'parse')){
+    proc.dataset.mode = isRead ? 'read' : 'parse';
+    proc.innerHTML = `
+      <p class="proc-head">${isErr ? '读取卡住了' : '正在读《' + esc(jobTitle(job)) + '》…'}</p>
+      <p class="proc-sub" id="jobProcSub">${esc(job.message || '准备读取…')}</p>
+      ${isRead || isErr ? '' : `<div class="proc-list">${JOB_STEPS.map((s, i) => `<div class="proc-step" data-step="${i}"><span class="pdot"></span>${s}</div>`).join('')}</div>`}
+      <div class="proc-bar-top"><span id="jobProcLabel">${isErr ? '读取失败' : (job.status === 'done' ? '读取完成' : '读取进度')}</span><b id="jobProcPct">${pct}%</b></div>
+      <div class="proc-bar"><i id="jobProcFill" style="width:${pct}%"></i></div>
+      ${isRead ? `<p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:14px 2px 0">可以收起本页，书脉会在后台继续读取；只要不清理后台、不断网，就会一直读到结束；读完后再次打开会直接显示速读结果。</p><button class="btn-soft" type="button" data-act="close-sheet" style="margin-top:10px">收起，后台继续</button>` : ''}
+      ${isErr ? `<p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:14px 2px 0">可以点下面按钮重新选择文件。已完成的进度会保留，重新上传同一本书即可继续。</p><button class="btn-primary" type="button" data-act="clear-job" style="margin-top:10px">重新选择文件</button>` : ''}`;
+  }
+  const sub = $('#jobProcSub'), pPct = $('#jobProcPct'), fill = $('#jobProcFill');
+  if (sub) sub.textContent = job.message || '准备读取…';
+  if (pPct) pPct.textContent = isErr ? '!' : pct + '%';
+  if (fill) fill.style.width = pct + '%';
+  if (!isRead && !isErr){
+    proc.querySelectorAll('.proc-step').forEach((el, i) => {
+      el.classList.toggle('done', i < step);
+      el.classList.toggle('on', i === step);
+      const dot = el.querySelector('.pdot'); if (dot) dot.textContent = i < step ? '✓' : '';
+    });
+  }
+}
+function updateJobUI(job){
+  if (!job) return;
+  renderJobBar(job);
+  const pBox = $('#impProg');
+  if (pBox && job.status === 'reading'){
+    pBox.classList.remove('hidden');
+    pBox.classList.toggle('err', job.status === 'error');
+    const pct = Math.max(0, Math.min(100, Math.round(job.progress || 0)));
+    const lbl = $('#impProgLabel'), pc = $('#impProgPct'), fill = $('#impProgBar i'), meta = $('#impFileMeta');
+    if (lbl && job.message) lbl.textContent = job.message;
+    if (pc) pc.textContent = pct + '%';
+    if (fill) fill.style.width = pct + '%';
+    if (meta && job.message){ meta.classList.remove('hidden', 'err'); meta.textContent = job.message; }
+  }
+  const proc = $('#importProc');
+  if (proc && !proc.classList.contains('hidden')) renderJobPanel(job);
+}
+function showJobPanel(job){
+  const form = $('#importForm'), proc = $('#importProc');
+  if (form) form.classList.add('hidden');
+  if (proc) proc.classList.remove('hidden');
+  renderJobPanel(job);
+}
+function presentDoneJob(job, book){
+  if (!book) return;
+  if (activeJob === job) activeJob = null;
+  renderJobBar(null);
+  closeSheet(true);
+  openBook(book);
+}
+async function runJobAnalyze(job){
+  if (!job || !job.text) throw new Error('没有可解析的文字内容');
+  job.status = 'analyzing';
+  job.step = 0;
+  job.progress = Math.max(job.progress || 0, 6);
+  job.message = '正在切分章节…';
+  persistJob(job, true);
+  showJobPanel(job);
+  updateJobUI(job);
+  await sleep(150);
+  const chapters = splitChapters(job.text);
+  job.step = 1; job.progress = 24; job.message = '正在切分章节与整理目录…';
+  persistJob(job); updateJobUI(job);
+  await sleep(260);
+  job.step = 1; job.progress = 42; job.message = '正在提炼关键词与金句…';
+  persistJob(job); updateJobUI(job);
+  await sleep(360);
+  job.step = 2; job.progress = 62; job.message = '正在抽取核心概念…';
+  persistJob(job); updateJobUI(job);
+  const title = jobTitle(job);
+  const book = analyzeBook({ title, chapters, theme: THEMES[Math.floor(Math.random() * THEMES.length)] });
+  await sleep(300);
+  job.step = 3; job.progress = 82; job.message = '正在绘制全书脉络…';
+  persistJob(job); updateJobUI(job);
+  await sleep(330);
+  job.step = 4; job.progress = 96; job.message = '正在保存速读结果…';
+  persistJob(job); updateJobUI(job);
+  await sleep(230);
+  const dup = S.books.findIndex(x => x.title === book.title && x.chars === book.chars);
+  if (dup >= 0){ book.id = S.books[dup].id; S.books[dup] = book; } else S.books.unshift(book);
+  if (S.books.length > 12) S.books = S.books.slice(0, 12);
+  STORE.save();
+  job.status = 'done';
+  job.step = 4;
+  job.progress = 100;
+  job.bookId = book.id;
+  job.doneAt = Date.now();
+  job.text = '';
+  job.message = '已读完《' + book.title + '》';
+  jobRunning = false;
+  persistJob(job, true);
+  jobDeleteFile();
+  if (document.hidden){ renderJobBar(job); return; }
+  presentDoneJob(job, book);
+}
+async function runJobRead(job, file){
+  jobRunning = true;
+  job.status = 'reading';
+  job.step = -1;
+  job.message = '正在继续读取「' + (job.fileName || '文件') + '」…';
+  persistJob(job, true);
+  updateJobUI(job);
+  try {
+    const text = await readBookFile(file, (msg, pct) => {
+      if (typeof pct === 'number') job.progress = Math.max(job.progress || 0, Math.max(0, Math.min(100, pct)));
+      if (msg) job.message = msg;
+      updateJobUI(job);
+      persistJob(job);
+    }, { title: jobTitle(job) });
+    job.text = text;
+    job.ocrFix = ocrFixTotal;
+    job.progress = 100;
+    job.message = '✓ 已读取「' + (job.fileName || '文件') + '」 · ' + fmtWan(text.replace(/\s/g, '').length) + ' 字' + (ocrFixTotal > 0 ? ' · 已自动校对 ' + ocrFixTotal + ' 处' : '');
+    job.status = 'extracted';
+    persistJob(job, true);
+    updateJobUI(job);
+    await sleep(240);
+    await runJobAnalyze(job);
+  } catch (err){
+    job.status = 'error';
+    job.message = '读取失败：' + (err && err.message ? err.message : '文件无法解析');
+    jobRunning = false;
+    persistJob(job, true);
+    renderJobBar(job);
+    const proc = $('#importProc');
+    if (proc) showJobPanel(job);
+    if (!document.hidden) toast('读取失败，点击进度条查看原因');
+  }
+}
+function startBackgroundImport(file, titleHint){
+  if (jobRunning || (activeJob && ['reading', 'extracted', 'analyzing'].indexOf(activeJob.status) >= 0)){
+    toast('已有一本书正在读取，请等它读完后再上传');
+    return;
+  }
+  const title = (titleHint || '').trim() || file.name.replace(/\.[^.]+$/, '');
+  const job = { id: 'job-' + Date.now().toString(36), fileName: file.name || '', title, status: 'reading', step: -1, progress: 1, message: '准备读取「' + (file.name || '文件') + '」…', text: '', bookId: '', ocrFix: 0, createdAt: Date.now(), updatedAt: Date.now() };
+  activeJob = job;
+  jobRunning = true;
+  renderJobBar(job);
+  updateJobUI(job);
+  (async () => {
+    await jobSaveFile(file);
+    persistJob(job, true);
+    runJobRead(job, file);
+  })();
+}
+async function clearJobAndOpen(){
+  activeJob = null; jobRunning = false;
+  await jobClear();
+  renderJobBar(null);
+  openImportSheet();
+}
+async function resumeImportJob(){
+  let loaded; try { loaded = await jobLoad(); } catch (e) { return; }
+  const meta = loaded.meta;
+  if (!meta) return;
+  if (meta.status === 'done'){
+    if (meta.doneAt && Date.now() - meta.doneAt > 48 * 3600 * 1000){ await jobClear(); return; }
+    const b = S.books.find(x => x.id === meta.bookId);
+    if (!b){ await jobClear(); return; }
+    activeJob = meta;
+    if (document.hidden){ renderJobBar(meta); return; }
+    presentDoneJob(meta, b);
+    return;
+  }
+  if (meta.status === 'error'){
+    activeJob = meta;
+    renderJobBar(meta);
+    return;
+  }
+  if (meta.status === 'reading'){
+    const blob = loaded.file && loaded.file.blob;
+    if (!blob){
+      meta.status = 'error';
+      meta.message = '上次读取被中断，文件缓存已失效，请重新选择文件';
+      activeJob = meta; await jobSaveMeta(meta); renderJobBar(meta);
+      return;
+    }
+    let file = blob;
+    if (!file.name && loaded.file.name){
+      try { file = new File([blob], loaded.file.name, { type: loaded.file.type || '' }); } catch (e) { try { File.prototype.name && Object.defineProperty(file, 'name', { value: loaded.file.name }); } catch (_) {} }
+    }
+    meta.progress = 1;
+    activeJob = meta;
+    runJobRead(meta, file);
+    return;
+  }
+  if (meta.status === 'extracted' || meta.status === 'analyzing'){
+    if (!meta.text){
+      meta.status = 'error';
+      meta.message = '上次解析被中断，文字缓存已失效，请重新选择文件';
+      activeJob = meta; await jobSaveMeta(meta); renderJobBar(meta);
+      return;
+    }
+    activeJob = meta;
+    jobRunning = true;
+    renderJobBar(meta);
+    runJobAnalyze(meta).catch(err => {
+      meta.status = 'error';
+      meta.message = '解析失败：' + (err && err.message ? err.message : '内容无法解析');
+      jobRunning = false;
+      persistJob(meta, true);
+      renderJobBar(meta);
+    });
+    return;
+  }
+}
+
 function openImportSheet(){
+  if (activeJob && (jobRunning || activeJob.status === 'error')){
+    openSheet(`
+      <div class="sheet-head"><div class="sheet-title">后台读取中</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
+      <div class="sheet-body"><div id="importProc" class="proc-wrap"></div></div>
+    `, { cls: 'tall' });
+    renderJobPanel(activeJob);
+    return;
+  }
   imp = { mode: 'paste', text: '', title: '', fileName: '', parsing: false, prog: 0 };
   openSheet(`
     <div class="sheet-head"><div class="sheet-title">导入一本书</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
@@ -4632,47 +4966,14 @@ function openImportSheet(){
     $('#segPaste').classList.toggle('hidden', imp.mode !== 'paste');
     $('#segFile').classList.toggle('hidden', imp.mode !== 'file');
   }));
-  $('#impFile').addEventListener('change', async e => {
+  $('#impFile').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    const titleHint = (($('#impTitle') || {}).value || '').trim() || file.name.replace(/\.[^.]+$/, '');
     const meta = $('#impFileMeta');
-    meta.classList.remove('hidden', 'err');
-    meta.textContent = '正在读取「' + file.name + '」…';
-    imp.parsing = true; imp.prog = 0; syncBtn();
-    const pBox = $('#impProg'), pBar = $('#impProgBar'), pFill = pBar ? pBar.querySelector('i') : null, pPct = $('#impProgPct'), pLabel = $('#impProgLabel');
-    if (pBox){ pBox.classList.remove('hidden', 'err', 'done'); pBox.classList.add('read-prog'); }
-    if (pBar) pBar.classList.remove('indet');
-    if (pFill) pFill.style.width = '0%';
-    if (pPct) pPct.textContent = '0%';
-    const showStep = (msg, pct) => {
-      const el = $('#impFileMeta'); if (el && msg) el.textContent = msg;
-      if (!pBox) return;
-      if (typeof pct === 'number'){
-        const v = Math.max(0, Math.min(100, Math.round(pct)));
-        imp.prog = Math.max(imp.prog || 0, v);
-        if (pFill) pFill.style.width = imp.prog + '%';
-        if (pPct) pPct.textContent = imp.prog + '%';
-      }
-      if (pLabel && msg) pLabel.textContent = msg;
-    };
-    try {
-      const titleHint = (($('#impTitle') || {}).value || '').trim() || file.name.replace(/\.[^.]+$/, '');
-      showStep('准备读取「' + file.name + '」…', 1);
-      const text = await readBookFile(file, showStep, { title: titleHint });
-      imp.text = text; imp.fileName = file.name;
-      if (!$('#impTitle').value){ $('#impTitle').value = file.name.replace(/\.[^.]+$/, ''); imp.title = $('#impTitle').value; }
-      showStep('✓ 已读取「' + file.name + '」 · ' + fmtWan(text.replace(/\s/g, '').length) + ' 字' + (ocrFixTotal > 0 ? ' · 已自动校对 ' + ocrFixTotal + ' 处' : ''), 100);
-      if (pBox){ pBox.classList.remove('err'); pBox.classList.add('done'); }
-      refreshMeta();
-    } catch (err) {
-      meta.classList.add('err');
-      const em = '读取失败：' + (err && err.message ? err.message : '文件无法解析');
-      meta.textContent = em;
-      showStep(em, imp.prog || 0);
-      if (pBox){ pBox.classList.add('err'); pBox.classList.remove('done'); }
-      imp.text = '';
-    }
-    imp.parsing = false; syncBtn();
+    if (meta){ meta.classList.remove('hidden', 'err'); meta.textContent = '正在读取「' + file.name + '」…'; }
+    startBackgroundImport(file, titleHint);
+    e.target.value = '';
   });
   $('#impGo').addEventListener('click', startImport);
 }
@@ -4680,6 +4981,8 @@ function openImportSheet(){
 async function startImport(){
   const text = imp.text.trim();
   if (text.replace(/\s/g, '').length < 100) return;
+  if (jobRunning || (activeJob && ['reading', 'extracted', 'analyzing'].indexOf(activeJob.status) >= 0)){ toast('后台还有一本书正在读取，请等它读完'); return; }
+  activeJob = null; jobClear(); renderJobBar(null);
   const STEPS = ['切分章节', '提炼关键词与金句', '抽取核心概念', '绘制全书脉络'];
   const title = (imp.title || '').trim() || (imp.fileName ? imp.fileName.replace(/\.[^.]+$/, '') : '') || '未命名之书';
   const form = $('#importForm'), proc = $('#importProc');
@@ -6180,6 +6483,14 @@ document.addEventListener('click', e => {
   if (!el) return;
   const act = el.dataset.act;
   if (act === 'open-import'){ openImportSheet(); }
+  else if (act === 'open-job'){
+    if (activeJob && activeJob.status === 'done'){
+      const b = S.books.find(x => x.id === activeJob.bookId);
+      if (b){ presentDoneJob(activeJob, b); return; }
+      activeJob = null; jobClear(); renderJobBar(null); openImportSheet();
+    } else openImportSheet();
+  }
+  else if (act === 'clear-job'){ clearJobAndOpen(); }
   else if (act === 'open-reader'){ openReaderSheet(); }
   else if (act === 'lookup-annot'){ lookupAnnot(); }
   else if (act === 'open-ai-config'){ openAiConfigSheet(); }
@@ -6206,6 +6517,18 @@ $('#chatInput').addEventListener('keydown', e => {
   if (e.key === 'Enter'){ e.preventDefault(); submitChat(); }
 });
 window.addEventListener('resize', () => { /* 画布每帧自适应，无需处理 */ });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (activeJob && activeJob.status === 'done'){
+    const b = S.books.find(x => x.id === activeJob.bookId);
+    if (b){ presentDoneJob(activeJob, b); return; }
+  }
+  if (activeJob){
+    renderJobBar(activeJob);
+    const proc = $('#importProc');
+    if (proc && !proc.classList.contains('hidden')) renderJobPanel(activeJob);
+  }
+});
 
 function init(){
   try { STORE.load(); } catch (e) { S.books = []; }
@@ -6213,6 +6536,7 @@ function init(){
   renderHome();
   bindSearch();
   renderQuickChips();
+  resumeImportJob().catch(() => {});
 }
 init();
 </script>

@@ -4,7 +4,7 @@
 v1.1 起接入 **EQ 智能体（小阮）同款内核**：本地大模型配置 + 多步工具调用 + 长期读书记忆，成为真正会自己查书、翻书、出题、点评的读书智能体。
 
 - 线上页面：https://vcnue66gx9cj.doubao.link/app/app_17mhe8fvus6
-- Android APP（v1.4.2）：`dist/shumai-agent-v1.4.2.apk`，或到 Releases 下载
+- Android APP（v1.4.3）：`dist/shumai-agent-v1.4.3.apk`，或到 Releases 下载
 - 豆包插件（个人）：书脉·读书智能体（name: `shumai-reader`，连接器 `shumai`，工具 `open_shumai`）
 - 开源仓库：https://github.com/wanger1221/shumai-agent
 
