@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $manifestRel = 'android\AndroidManifest.xml'
-$ver = '1.3.0'
+$ver = '1.4.0'
 if ((Get-Content -Raw -LiteralPath (Join-Path $root $manifestRel)) -match 'android:versionName="([^"]+)"') { $ver = $Matches[1] }
 
 $toolsRoot = $env:SHUMAI_TOOLS
