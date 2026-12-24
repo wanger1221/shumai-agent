@@ -1,0 +1,18 @@
+# 本地密钥（GitHub PAT / 大模型 Key 等），绝不提交
+.github_token
+*.env
+*.key
+
+# 构建 / 缓存
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+plugin/.dbx/
+plugin/.agents/
+plugin/node_modules/
+
+# 发布临时目录
+shumai_publish/
+dist/

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "shumai": {
+      "type": "streamable-http",
+      "url": "https://vcnue66gx9cj.doubaoapps.com/mcp/app_17mhrkd0kmg"
+    }
+  }
+}

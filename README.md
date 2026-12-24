@@ -1,0 +1,90 @@
+# 书脉 · 读书智能体（Shumai Reading Agent）
+
+「书脉」是一个**单文件、可离线运行**的读书学习智能体：搜书名/作者即可生成速读报告，导入 PDF / 扫描件 / DOC / DOCX / TXT / 图片可自动拆章、OCR 识字与按书名纠错；概念卡 + Canvas 动画讲解；内置书架与自测。
+v1.1 起接入 **EQ 智能体（小阮）同款内核**：本地大模型配置 + 多步工具调用 + 长期读书记忆，成为真正会自己查书、翻书、出题、点评的读书智能体。
+
+- 线上页面：https://vcnue66gx9cj.doubao.link/app/app_17mhe8fvus6
+- 豆包插件（个人）：书脉·读书智能体（name: `shumai-reader`，连接器 `shumai`，工具 `open_shumai`）
+- 开源仓库：https://github.com/wanger1221/shumai-agent
+
+## 功能一览
+
+### 1. 读书 / 速读
+- 首页搜书名、作者：内置书库直接出精读速读报告；未收录时联网简介兜底
+- 导入书籍：TXT / MD / PDF（文字版 + 扫描版 OCR）/ DOC / DOCX / 图片截图
+- 扫描件 / 图片 OCR 后按**书名、内置书库词、全文高频词**自动纠正形近字与标点（纠错引擎 v2）
+- 速读报告：一句话主旨 + 关键论点 + 全书脉络（按章摘要/关键词/金句）+ 核心概念
+- 概念卡：原文定义 → 一句话懂 → 打个比方 → 举个例 → Canvas 动画 / 四步分镜小剧场
+- 自测：选词填空 3 题；阅读路线：按天安排
+- 书架、收藏、全部数据在浏览器 localStorage 本地保存，不上传服务器
+
+### 2. 智能体模式（EQ · 小阮同款内核）
+右上角齿轮 或 输入框上方「⚡ 接入大模型」打开**智能体设置**：
+- 只要兼容 OpenAI `/chat/completions` 的接口即可（内置预设：DeepSeek、豆包·火山方舟、通义千问、智谱、Kimi、OpenAI、自定义）
+- 填入 Base URL / 模型名 / API Key，只保存在本机浏览器
+- 多步工具循环（最多 6 步）：模型输出 `{"tool":"…","args":{…}}` → 本地执行 → 把结果回灌 → 再决策 → 最终回复
+- 回答过程中气泡顶部实时显示工具调用轨迹（如：读取读书档案 → 出一道自测题 → 写入读书记忆）
+
+**智能体可调用的工具（10 个）**
+
+| 工具 | 作用 |
+| --- | --- |
+| `get_profile` | 读取读书档案：书架、当前书、自测统计、最近作答、长期读书记忆 |
+| `list_shelf` | 查看书架、示例书、内置书库 |
+| `open_book` | 按书名/作者翻开书架/示例书/内置书库中的某一本 |
+| `get_chapters` | 查看当前书的全书脉络 |
+| `read_chapter` | 细读第 N 章（速览、关键词、金句、正文节选） |
+| `search_book` | 在当前书里找相关原文（最多 3 条） |
+| `explain_concept` | 返回概念讲解并在屏幕打开概念卡（含动画） |
+| `reading_plan` | 生成按天阅读路线 |
+| `quiz_question` | 基于当前书出一道选词填空，进入「等作答」状态 |
+| `save_note` | 把薄弱点 / 偏好 / 提醒写入长期读书记忆 |
+
+**做题闭环**：`quiz_question` 出题后，用户的下一句话即视为作答（支持 `A/B/C/D` 或直接写答案）→ 本地判分并写入记忆 → 把「题、选项、你的回答、对错、原句」交给模型点评 → 模型可调用 `save_note` 记下薄弱点。
+
+**降级保护**：网页直连大模型若被网络 / 跨域（CORS）拦截或 Key 失效，会自动提示原因并降级用本地速读引擎回答，不影响原有功能。
+
+**快捷说**：「让书脉自己安排」= 先读档案再决定带读章节 / 出题 / 给下一步建议，直接开做。
+
+## 目录结构
+
+```
+E:\开源软件\书脉智能体
+├── src/index.html          # H5 完整源码（单文件：HTML+CSS+JS，无构建依赖）
+├── plugin/                 # 豆包个人插件工程（shumai-reader：mcp.json / plugin.json / SKILL.md / 图标）
+├── scripts/
+│   ├── publish.ps1         # 发布 H5 到豆包托管（app_17mhe8fvus6）
+│   └── sync-github.ps1     # 提交并同步到 GitHub（每次修改后运行）
+├── 修改记录.md              # 每次修改都在这里追加一条
+├── README.md
+└── .gitignore
+```
+
+## 本地预览
+
+直接用浏览器打开 `src/index.html` 即可（纯静态，无后端）。
+
+## 接入大模型
+
+1. 打开页面，点右上角齿轮（或输入框上方的「⚡ 接入大模型」）
+2. 选择服务商预设，或选「自定义」填任意 OpenAI 兼容接口的 Base URL（如 `https://api.deepseek.com/v1`）
+3. 填模型名与 API Key → 「保存并启用」
+4. 在书桌里直接提问，或说「让书脉自己安排」
+
+> 提示：部分服务商不允许浏览器跨域直连；此时页面会提示并自动降级本地模式。可改用允许 CORS 的服务商 / 自己的反代。
+
+## 发布与同步（每次修改后）
+
+```powershell
+# 1) 发布 H5 新版到线上
+powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
+
+# 2) 在 修改记录.md 追加一条，然后提交并推送到 GitHub
+powershell -ExecutionPolicy Bypass -File scripts\sync-github.ps1 -Message "feat: 本次改了什么"
+```
+
+GitHub 首次使用需在仓库根目录放 `.github_token`（已被 gitignore，不会提交）：一个具有 `repo` 权限的 GitHub Personal Access Token。`sync-github.ps1` 会用它自动创建 `wanger1221/shumai-agent` 仓库（若不存在）并推送 `main`。
+
+## 许可
+
+MIT License

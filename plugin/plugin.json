@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shumai-reader",
+  "description": "打开「书脉·读书智能体」：输入书名或作者即可速读一本书，也可导入 PDF、扫描件、图片、DOC/DOCX 做文字识别、纠错与讲读。用户想读书速读、找书、导入书稿或扫描件识别时使用。",
+  "extensions": {
+    "com.doubao": {
+      "displayName": {
+        "zh": "书脉·读书智能体"
+      },
+      "displayDescription": {
+        "zh": "书脉·读书智能体：输入书名或作者直接速读，支持导入 PDF、扫描件、图片、DOC/DOCX，自动识别并纠错，边读边讲、边学边测。"
+      },
+      "icon": "./com.doubao/assets/icon.png",
+      "mcpServers": {
+        "shumai": {
+          "displayName": {
+            "zh": "书脉服务"
+          },
+          "displayDescription": {
+            "zh": "打开书脉·读书智能体的全屏页面，提供读书速读、导入识别与纠错。"
+          }
+        }
+      }
+    }
+  }
+}
