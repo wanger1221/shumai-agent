@@ -228,6 +228,23 @@ button{cursor:pointer}
 .proc-step.done .pdot{background:var(--green);border-color:var(--green);color:#fff;animation:none}
 .proc-bar{height:3px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:16px}
 .proc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .4s ease;border-radius:99px}
+.proc-bar-top{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12px;color:var(--ink-2)}
+.proc-bar-top b{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.proc-bar-top + .proc-bar{margin-top:6px;height:6px}
+.read-prog{margin-top:10px;padding:10px 11px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.read-prog.hidden{display:none}
+.read-prog.err{border-color:rgba(196,84,60,.3);background:rgba(196,84,60,.06)}
+.read-prog.err .read-prog-bar i{background:var(--red)}
+.read-prog.done{border-color:rgba(31,97,78,.22);background:var(--green-soft)}
+.read-prog-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--ink-2);line-height:1.5}
+.read-prog-top span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.read-prog-top b{font-size:12px;color:var(--green);font-weight:800;flex:none;font-variant-numeric:tabular-nums}
+.read-prog-bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.read-prog-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .3s ease}
+.read-prog-bar.indet i{width:38%;animation:indet 1.25s ease-in-out infinite}
+.read-prog.in-bubble{margin-top:0;border:0;background:transparent;padding:0;width:min(280px,68vw)}
+.read-prog.in-bubble .read-prog-top{font-size:12.5px}
+@keyframes indet{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
 
 /* 概念讲解 */
 .cs-hero{padding:2px 0 8px}
@@ -497,7 +514,46 @@ button{cursor:pointer}
 
 <script>
 /* ============================================================
-   0. 小工具 & 全局状态
+   0. MCP Apps 宿主握手（豆包工作全屏/侧栏内嵌时必需）
+   宿主在收到 ui/notifications/initialized 之后才会展示页面。
+   ============================================================ */
+(function mcpAppHandshake(){
+  try {
+    if (window.parent === window) return; // 独立浏览器打开时无需握手
+    var reqId = 'shumai-ui-init-' + Date.now();
+    var settled = false;
+    function onMessage(e){
+      try {
+        var msg = e && e.data;
+        if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch (_) { return; } }
+        if (!msg || msg.jsonrpc !== '2.0') return;
+        try { console.info('[shumai] rx ' + (msg.method || ('id:' + msg.id))); } catch (_) {}
+        if (msg.id === reqId && msg.result && !settled){
+          settled = true;
+          window.removeEventListener('message', onMessage);
+          window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} }, '*');
+          try { console.info('[shumai] mcp-app initialized'); } catch (_) {}
+          setTimeout(function(){ try { window.parent.postMessage({ jsonrpc: '2.0', id: 'shumai-req-full-1', method: 'ui/request-display-mode', params: { mode: 'fullscreen' } }, '*'); console.info('[shumai] send request-display-mode'); } catch (_) {} }, 80);
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('message', onMessage);
+    try { console.info('[shumai] send ui/initialize'); } catch (_) {}
+    window.parent.postMessage({
+      jsonrpc: '2.0',
+      id: reqId,
+      method: 'ui/initialize',
+      params: {
+        appInfo: { name: '书脉·读书智能体', version: '1.4.2' },
+        appCapabilities: { availableDisplayModes: ['fullscreen'] },
+        protocolVersion: '2026-01-26'
+      }
+    }, '*');
+  } catch (_) {}
+})();
+
+/* ============================================================
+   0.1 小工具 & 全局状态
    ============================================================ */
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -524,6 +580,7 @@ const S = {
   cur: null,          // 当前书对象
   msgs: [],           // 当前对话流
   typing: null,       // 正在输入的文字
+  typingPct: null,    // 读书生成报告时的进度（0-100）
   busy: false,
   books: [],          // 书架（持久化）
   demoReady: false
@@ -3694,7 +3751,7 @@ function openConceptSheet(term){
    7. 导入：粘贴 / 文件（TXT·MD·PDF·扫描件 OCR·DOC·DOCX·图片）
    ============================================================ */
 const THEMES = ['theme-a', 'theme-b', 'theme-c', 'theme-d', 'theme-e'];
-let imp = { mode: 'paste', text: '', title: '', fileName: '', parsing: false };
+let imp = { mode: 'paste', text: '', title: '', fileName: '', parsing: false, prog: 0 };
 
 function decodeBuffer(buf){
   let text = new TextDecoder('utf-8').decode(buf);
@@ -4082,17 +4139,32 @@ async function ocrPdfPages(doc, idxs, totalPages, say, ctx){
   let lastErr = null;
   let cur = 1;
   const shown = Math.min(totalPages, 16);
+  const n = Math.max(1, idxs.length);
+  const span = 44 / n; // OCR 阶段占总进度 52% → 96%
+  let modelReady = false;
   ocrHook = m => {
-    if (m && /recognizing text/i.test(m.status)) say('扫描件识别中：第 ' + cur + ' / ' + shown + ' 页 ' + Math.round((m.progress || 0) * 100) + '%');
+    if (!m || !m.status) return;
+    const pos = Math.max(0, idxs.indexOf(cur));
+    const base = 52 + pos * span;
+    if (/recognizing text/i.test(m.status)){
+      const p = Math.max(0, Math.min(1, m.progress || 0));
+      say('扫描件识别中：第 ' + cur + ' / ' + shown + ' 页 · ' + Math.round(p * 100) + '%', base + p * span * 0.94);
+    } else if (!modelReady && /loading|initializing/i.test(m.status)){
+      const p = Math.max(0, Math.min(1, m.progress || 0));
+      say((/loading/i.test(m.status) ? '正在加载文字识别模型（首次约 12MB）… ' : '正在初始化识别引擎… ') + Math.round(p * 100) + '%', 52 + p * 4);
+    }
   };
-  for (const pn of idxs){
+  for (let k = 0; k < idxs.length; k++){
+    const pn = idxs[k];
     cur = pn;
-    say('扫描件识别中：第 ' + pn + ' / ' + shown + ' 页…');
+    const base = 52 + k * span;
+    say('扫描件识别中：第 ' + pn + ' / ' + shown + ' 页…', base);
     try {
       const worker = await getOcrWorker();
+      modelReady = true;
       const page = await doc.getPage(pn);
-      const base = page.getViewport({ scale: 1 });
-      const scale = Math.min(2.6, Math.max(1.6, 1600 / Math.max(1, base.width)));
+      const baseVp = page.getViewport({ scale: 1 });
+      const scale = Math.min(2.6, Math.max(1.6, 1600 / Math.max(1, baseVp.width)));
       const vp = page.getViewport({ scale });
       const cv = document.createElement('canvas');
       cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
@@ -4107,8 +4179,8 @@ async function ocrPdfPages(doc, idxs, totalPages, say, ctx){
       if (raw){
         const fx = OCR_FIX.apply(raw, ctx);
         ocrFixTotal += fx.fixes;
-        if (fx.fixes) say('扫描件识别中：第 ' + pn + ' / ' + shown + ' 页 · 已自动校对 ' + fx.fixes + ' 处');
         out.push(fx.text);
+        say('已完成第 ' + pn + ' / ' + shown + ' 页识别' + (fx.fixes ? ' · 已自动校对 ' + fx.fixes + ' 处' : ''), 52 + (k + 1) * span);
       }
     } catch (e){
       lastErr = e;
@@ -4119,17 +4191,18 @@ async function ocrPdfPages(doc, idxs, totalPages, say, ctx){
   return out;
 }
 async function extractPdf(buf, onProgress, ctx){
-  const say = s => { try { onProgress && onProgress(s); } catch (e) {} };
-  say('正在打开 PDF…');
+  const say = (s, p) => { try { onProgress && onProgress(s, p); } catch (e) {} };
+  say('正在打开 PDF…', 3);
   const pdfjs = await loadPdfJs();
   let doc;
   try { doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise; }
   catch (e){ throw new Error('这份 PDF 打不开（可能已加密或已损坏）'); }
   const maxP = Math.min(doc.numPages, 220);
+  say('PDF 已打开，共 ' + doc.numPages + ' 页，正在提取文字…', 10);
   const pageTexts = [];
   let total = 0;
   for (let i = 1; i <= maxP; i++){
-    if (maxP > 30 && i % 15 === 0) say('正在提取文字：第 ' + i + ' / ' + maxP + ' 页…');
+    say('正在提取文字：第 ' + i + ' / ' + maxP + ' 页…', 10 + (i / maxP) * 38);
     const page = await doc.getPage(i);
     const tc = await page.getTextContent();
     const lines = [];
@@ -4156,11 +4229,12 @@ async function extractPdf(buf, onProgress, ctx){
   if (scanned || lowIdx.length >= 3){
     if (scanned){ pageTexts.length = 0; for (let i = 0; i < maxP; i++) pageTexts.push(''); }
     const todo = (scanned ? Array.from({ length: Math.min(maxP, 16) }, (_, i) => i + 1) : lowIdx.slice(0, 16));
-    say('检测到扫描件，正在准备文字识别模型（首次约 12MB，之后会缓存）…');
+    say('检测到扫描件，正在准备文字识别模型（首次约 12MB，之后会缓存）…', 50);
     try {
       const ocrPages = await ocrPdfPages(doc, todo, doc.numPages, say, ctx);
       let k = 0;
       for (const pn of todo){ if (pageTexts[pn - 1] !== undefined) pageTexts[pn - 1] = ocrPages[k++] || pageTexts[pn - 1]; }
+      say('扫描件识别完成，正在校对与整理全文…', 97);
     } catch (e){
       if (scanned) throw e;
     }
@@ -4172,6 +4246,7 @@ async function extractPdf(buf, onProgress, ctx){
   } else if (scanned){
     text += '\n\n（说明：这是一份扫描件，以上文字由本地 OCR 识别，并已结合常用词与书名自动校对，仍可能有少量错字。）';
   }
+  say('已提取全书文字，正在整理…', 99);
   return text;
 }
 function fileToCanvas(file){
@@ -4192,20 +4267,34 @@ function fileToCanvas(file){
   });
 }
 async function ocrImage(file, onProgress, ctx){
-  const say = s => { try { onProgress && onProgress(s); } catch (e) {} };
-  say('正在准备文字识别模型（首次约 12MB，之后会缓存）…');
-  const worker = await getOcrWorker();
-  ocrHook = m => { if (m && /recognizing text/i.test(m.status)) say('图片文字识别中 ' + Math.round((m.progress || 0) * 100) + '%'); };
-  say('图片文字识别中…');
+  const say = (s, p) => { try { onProgress && onProgress(s, p); } catch (e) {} };
+  say('正在读取图片…', 3);
   const cv = await fileToCanvas(file);
+  say('图片已读取，正在准备文字识别模型（首次约 12MB，之后会缓存）…', 8);
+  let modelReady = false;
+  ocrHook = m => {
+    if (!m || !m.status) return;
+    if (/recognizing text/i.test(m.status)){
+      const p = Math.max(0, Math.min(1, m.progress || 0));
+      say('图片文字识别中 ' + Math.round(p * 100) + '%', 15 + p * 78);
+    } else if (!modelReady && /loading|initializing/i.test(m.status)){
+      const p = Math.max(0, Math.min(1, m.progress || 0));
+      say((/loading/i.test(m.status) ? '正在加载文字识别模型（首次约 12MB）… ' : '正在初始化识别引擎… ') + Math.round(p * 100) + '%', 8 + p * 6);
+    }
+  };
+  const worker = await getOcrWorker();
+  modelReady = true;
+  say('正在识别图片中的文字…', 15);
   const pre = prepOcrCanvas(cv);
   cv.width = cv.height = 0;
   const res = await worker.recognize(pre);
   pre.width = pre.height = 0;
   const raw = tidyOcrText(res && res.data ? res.data.text : '');
   if (raw.replace(/\s/g, '').length < 30) throw new Error('没能在图片里识别出足够的文字，可以换一张更清晰的图片再试');
+  say('正在按书名与词库校对…', 96);
   const fx = OCR_FIX.apply(raw, ctx);
   ocrFixTotal += fx.fixes;
+  say('图片识别完成' + (fx.fixes ? ' · 已自动校对 ' + fx.fixes + ' 处' : ''), 100);
   return fx.text;
 }
 
@@ -4444,11 +4533,12 @@ async function docToText(buf){
   }
   return text;
 }
-function readFileAB(file){
+function readFileAB(file, onProg){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = () => reject(new Error('文件读取失败'));
+    if (onProg) reader.onprogress = e => { if (e && e.lengthComputable && e.total) onProg(e.loaded / e.total); };
     reader.readAsArrayBuffer(file);
   });
 }
@@ -4456,30 +4546,46 @@ async function readBookFile(file, onProgress, ctx){
   const name = (file && file.name) || '';
   const lower = name.toLowerCase();
   const type = ((file && file.type) || '').toLowerCase();
+  const report = (msg, pct) => { try { onProgress && onProgress(msg, typeof pct === 'number' ? Math.max(0, Math.min(100, pct)) : undefined); } catch (e) {} };
   ocrFixTotal = 0;
   if (lower.endsWith('.pdf') || type === 'application/pdf' || type === 'application/x-pdf'){
-    const buf = await readFileAB(file);
-    return await extractPdf(buf, onProgress, ctx);
+    report('正在读取 PDF 文件…', 1);
+    const buf = await readFileAB(file, r => report('正在读取 PDF 文件…', 1 + r * 11));
+    report('文件已读取，正在打开 PDF…', 13);
+    return await extractPdf(buf, report, ctx);
   }
   if (lower.endsWith('.docx') || type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'){
-    const buf = await readFileAB(file);
+    report('正在读取 DOCX 文件…', 2);
+    const buf = await readFileAB(file, r => report('正在读取 DOCX 文件…', 2 + r * 18));
+    report('正在解析 DOCX 结构与段落…', 24);
     const t = await docxToText(buf);
     if (t.replace(/\s/g, '').length < 30) throw new Error('这个 DOCX 里没有读到文字');
+    report('正在整理段落与标点…', 94);
     return t;
   }
   if (lower.endsWith('.doc') || type === 'application/msword'){
-    const buf = await readFileAB(file);
-    return await docToText(buf);
+    report('正在读取 DOC 文件…', 2);
+    const buf = await readFileAB(file, r => report('正在读取 DOC 文件…', 2 + r * 18));
+    report('正在解析 Word 文档正文…', 24);
+    const t = await docToText(buf);
+    report('正在整理段落与标点…', 94);
+    return t;
   }
   if (type.indexOf('image/') === 0 || /\.(png|jpe?g|webp|bmp|gif)$/.test(lower)){
-    return await ocrImage(file, onProgress, ctx);
+    return await ocrImage(file, report, ctx);
   }
-  const buf = await readFileAB(file);
-  try { return decodeBuffer(buf); } catch (e){ throw new Error('文字解码失败'); }
+  report('正在读取文本文件…', 2);
+  const buf = await readFileAB(file, r => report('正在读取文本文件…', 2 + r * 48));
+  report('正在解码文字…', 54);
+  try {
+    const t = decodeBuffer(buf);
+    report('正在整理段落与章节…', 94);
+    return t;
+  } catch (e){ throw new Error('文字解码失败'); }
 }
 
 function openImportSheet(){
-  imp = { mode: 'paste', text: '', title: '', fileName: '', parsing: false };
+  imp = { mode: 'paste', text: '', title: '', fileName: '', parsing: false, prog: 0 };
   openSheet(`
     <div class="sheet-head"><div class="sheet-title">导入一本书</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
     <div class="sheet-body">
@@ -4500,6 +4606,10 @@ function openImportSheet(){
           </label>
           <input type="file" id="impFile" accept=".txt,.md,.markdown,.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.bmp,text/plain,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" style="display:none">
           <div id="impFileMeta" class="file-meta hidden"></div>
+          <div id="impProg" class="read-prog hidden">
+            <div class="read-prog-top"><span id="impProgLabel">准备读取…</span><b id="impProgPct">0%</b></div>
+            <div class="read-prog-bar" id="impProgBar"><i></i></div>
+          </div>
         </div>
         <div class="import-cta"><button class="btn-primary" id="impGo" type="button" disabled>开始读这本书</button></div>
         <p style="font-size:11px;color:var(--ink-3);line-height:1.7;margin:12px 2px 0">书的内容只在这台设备的浏览器里处理，不会上传到任何服务器；扫描件 / 图片的文字识别（OCR）首次需联网加载约 12MB 识别模型，识别后自动按书名、书库词与全文高频词校对错字。</p>
@@ -4528,18 +4638,38 @@ function openImportSheet(){
     const meta = $('#impFileMeta');
     meta.classList.remove('hidden', 'err');
     meta.textContent = '正在读取「' + file.name + '」…';
-    imp.parsing = true; syncBtn();
-    const showStep = msg => { const el = $('#impFileMeta'); if (el && msg) el.textContent = msg; };
+    imp.parsing = true; imp.prog = 0; syncBtn();
+    const pBox = $('#impProg'), pBar = $('#impProgBar'), pFill = pBar ? pBar.querySelector('i') : null, pPct = $('#impProgPct'), pLabel = $('#impProgLabel');
+    if (pBox){ pBox.classList.remove('hidden', 'err', 'done'); pBox.classList.add('read-prog'); }
+    if (pBar) pBar.classList.remove('indet');
+    if (pFill) pFill.style.width = '0%';
+    if (pPct) pPct.textContent = '0%';
+    const showStep = (msg, pct) => {
+      const el = $('#impFileMeta'); if (el && msg) el.textContent = msg;
+      if (!pBox) return;
+      if (typeof pct === 'number'){
+        const v = Math.max(0, Math.min(100, Math.round(pct)));
+        imp.prog = Math.max(imp.prog || 0, v);
+        if (pFill) pFill.style.width = imp.prog + '%';
+        if (pPct) pPct.textContent = imp.prog + '%';
+      }
+      if (pLabel && msg) pLabel.textContent = msg;
+    };
     try {
       const titleHint = (($('#impTitle') || {}).value || '').trim() || file.name.replace(/\.[^.]+$/, '');
+      showStep('准备读取「' + file.name + '」…', 1);
       const text = await readBookFile(file, showStep, { title: titleHint });
       imp.text = text; imp.fileName = file.name;
       if (!$('#impTitle').value){ $('#impTitle').value = file.name.replace(/\.[^.]+$/, ''); imp.title = $('#impTitle').value; }
-      meta.textContent = '✓ 已读取「' + file.name + '」 · ' + fmtWan(text.replace(/\s/g, '').length) + ' 字' + (ocrFixTotal > 0 ? ' · 已自动校对 ' + ocrFixTotal + ' 处' : '');
+      showStep('✓ 已读取「' + file.name + '」 · ' + fmtWan(text.replace(/\s/g, '').length) + ' 字' + (ocrFixTotal > 0 ? ' · 已自动校对 ' + ocrFixTotal + ' 处' : ''), 100);
+      if (pBox){ pBox.classList.remove('err'); pBox.classList.add('done'); }
       refreshMeta();
     } catch (err) {
       meta.classList.add('err');
-      meta.textContent = '读取失败：' + (err && err.message ? err.message : '文件无法解析');
+      const em = '读取失败：' + (err && err.message ? err.message : '文件无法解析');
+      meta.textContent = em;
+      showStep(em, imp.prog || 0);
+      if (pBox){ pBox.classList.add('err'); pBox.classList.remove('done'); }
       imp.text = '';
     }
     imp.parsing = false; syncBtn();
@@ -4557,11 +4687,14 @@ async function startImport(){
   if (proc) proc.classList.remove('hidden');
   const drawProc = step => {
     if (!proc) return;
+    const pct = Math.round(step / STEPS.length * 100);
+    const curLabel = step >= STEPS.length ? '读取完成，正在打开速读报告…' : ('正在' + STEPS[Math.min(step, STEPS.length - 1)] + '…');
     proc.innerHTML = `
       <p class="proc-head">正在读《${esc(title)}》…</p>
-      <p class="proc-sub">本地解析 · 约 ${fmtWan(text.replace(/\s/g, '').length)} 字</p>
+      <p class="proc-sub">本地解析 · 约 ${fmtWan(text.replace(/\s/g, '').length)} 字 · 读取进度 <b style="color:var(--green)">${pct}%</b></p>
       <div class="proc-list">${STEPS.map((s, i) => `<div class="proc-step ${i < step ? 'done' : (i === step ? 'on' : '')}"><span class="pdot">${i < step ? '✓' : ''}</span>${s}</div>`).join('')}</div>
-      <div class="proc-bar"><i style="width:${Math.round(step / STEPS.length * 100)}%"></i></div>`;
+      <div class="proc-bar-top"><span>${curLabel}</span><b>${pct}%</b></div>
+      <div class="proc-bar"><i style="width:${pct}%"></i></div>`;
   };
   try {
     drawProc(0); await sleep(140);
@@ -4683,7 +4816,7 @@ async function runSearch(qRaw){
   if (hits.length === 1){ openLibBook(hits[0]); return; }
   if (hits.length > 1){ renderHits(hits); return; }
   const seq = (runSearch._seq = (runSearch._seq || 0) + 1);
-  el.innerHTML = `<div class="sr-box"><div class="sr-note"><span class="spin"></span>书库还没收录《${esc(q)}》，正在联网找它的书籍简介…</div></div>`;
+  el.innerHTML = `<div class="sr-box"><div class="sr-note"><span class="spin"></span>书库还没收录《${esc(q)}》，正在联网找它的书籍简介…</div><div class="read-prog-bar indet" style="margin-top:10px"><i></i></div></div>`;
   const intro = await fetchOnlineIntro(q).catch(() => null);
   if (seq !== runSearch._seq) return;
   if (intro && intro.description){
@@ -4764,6 +4897,7 @@ function goHome(){
   S.cur = null;
   S.msgs = [];
   S.typing = null;
+  S.typingPct = null;
   closeSheet();
   showView('home');
   renderHome();
@@ -4783,6 +4917,8 @@ function openBook(book){
   S.cur = book;
   S.msgs = [];
   S.typing = null;
+  S.typingPct = null;
+  S.agentTrace = [];
   S.busy = false;
   $('#topTitle').textContent = '《' + book.title + '》';
   $('#topMeta').textContent = bookMeta(book) + ' · 约 ' + book.readMin + ' 分钟读完';
@@ -4794,16 +4930,23 @@ function openBook(book){
   const myBook = book;
   (async () => {
     const stages = book.fromLib
-      ? ['正在翻开精读笔记…', '正在整理全书脉络…', '正在点亮核心概念…']
-      : (book.online ? ['正在整理网络简介…', '正在提炼关键词…', '正在生成速读报告…'] : ['正在给全书分章…', '正在提炼关键词与金句…', '正在抽取概念、绘制脉络…']);
-    for (const st of stages){
+      ? [['正在翻开精读笔记…', 24], ['正在整理全书脉络…', 60], ['正在点亮核心概念…', 90]]
+      : (book.online ? [['正在整理网络简介…', 26], ['正在提炼关键词…', 62], ['正在生成速读报告…', 90]] : [['正在给全书分章…', 24], ['正在提炼关键词与金句…', 60], ['正在抽取概念、绘制脉络…', 90]]);
+    for (const [st, pct] of stages){
       if (S.cur !== myBook) return;
       S.typing = st;
+      S.typingPct = pct;
       renderStream();
       await sleep(340);
     }
     if (S.cur !== myBook) return;
+    S.typingPct = 100;
+    S.typing = '已整理完，正在打开速读报告…';
+    renderStream();
+    await sleep(180);
+    if (S.cur !== myBook) return;
     S.typing = null;
+    S.typingPct = null;
     S.msgs.push({ role: 'ai', kind: 'report' });
     renderStream(true);
   })();
@@ -4838,7 +4981,11 @@ function renderStream(scrollToReport){
   let html = S.msgs.map((m, i) => renderMsg(m, i)).join('');
   if (S.typing){
     const tr = (S.agentTrace && S.agentTrace.length) ? agentTraceHtml(S.agentTrace.slice(), S.typing) : '';
-    html += `<div class="msg ai" id="aiLiveMsg">${avatarHTML()}<div class="bubble">${tr || `<span class="typing"><i></i><i></i><i></i></span>`}<span class="typing-txt">${esc(S.typing)}</span></div></div>`;
+    const hasProg = typeof S.typingPct === 'number';
+    const live = hasProg
+      ? `<div class="read-prog in-bubble"><div class="read-prog-top"><span>${esc(S.typing)}</span><b>${Math.max(0, Math.min(100, Math.round(S.typingPct)))}%</b></div><div class="read-prog-bar"><i style="width:${Math.max(0, Math.min(100, S.typingPct))}%"></i></div></div>`
+      : `${tr || `<span class="typing"><i></i><i></i><i></i></span>`}<span class="typing-txt">${esc(S.typing)}</span>`;
+    html += `<div class="msg ai" id="aiLiveMsg">${avatarHTML()}<div class="bubble">${live}</div></div>`;
   }
   st.innerHTML = html;
   if (scrollToReport){
@@ -5702,6 +5849,7 @@ async function askAgent(text){
   let finalText = '';
   let opened = false;
   S.agentTrace = [];
+  S.typingPct = null;
   S.typing = '书脉正在想…';
   renderStream();
   try{
@@ -5725,7 +5873,7 @@ async function askAgent(text){
     }
     if (opened && _agentOpenReq){
       const req = _agentOpenReq; _agentOpenReq = null;
-      S.typing = null; S.agentTrace = []; S.busy = false;
+      S.typing = null; S.typingPct = null; S.agentTrace = []; S.busy = false;
       if (req.type === 'shelf'){ const b = S.books.find(x => x.id === req.id); if (b) openBook(b); }
       else if (req.type === 'demo'){ const d = DEMO_BOOKS.find(x => x.id === req.id); if (d) openDemo(d); }
       else if (req.type === 'lib' && typeof BOOK_LIB !== 'undefined'){ const L = BOOK_LIB.find(x => x.id === req.id); if (L) openLibBook(L); }
@@ -5753,6 +5901,7 @@ async function askAgent(text){
   }finally{
     S.agentTrace = [];
     if (!opened){
+      S.typingPct = null;
       S.typing = null;
       S.busy = false;
       renderStream();
