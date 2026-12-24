@@ -4,6 +4,7 @@
 v1.1 起接入 **EQ 智能体（小阮）同款内核**：本地大模型配置 + 多步工具调用 + 长期读书记忆，成为真正会自己查书、翻书、出题、点评的读书智能体。
 
 - 线上页面：https://vcnue66gx9cj.doubao.link/app/app_17mhe8fvus6
+- Android APP（v1.2.0）：`dist/shumai-agent-v1.2.0.apk`，或到 Releases 下载
 - 豆包插件（个人）：书脉·读书智能体（name: `shumai-reader`，连接器 `shumai`，工具 `open_shumai`）
 - 开源仓库：https://github.com/wanger1221/shumai-agent
 
@@ -51,6 +52,13 @@ v1.1 起接入 **EQ 智能体（小阮）同款内核**：本地大模型配置 
 ```
 E:\开源软件\书脉智能体
 ├── src/index.html          # H5 完整源码（单文件：HTML+CSS+JS，无构建依赖）
+├── android/                # Android 原生外壳（WebView + ShumaiNative 原生网络通道 + 文件选择）
+│   ├── AndroidManifest.xml
+│   ├── src/com/shumai/agent/MainActivity.java
+│   ├── res/                # 主题、应用名、各密度启动图标
+│   └── assets/index.html   # 构建时由 src/index.html 同步
+├── build_apk.ps1           # 一键构建签名 APK（复用「小阮」目录的 JDK17 + Android SDK 34）
+├── dist/                   # 构建产物 APK（gitignore，发布在 GitHub Releases）
 ├── plugin/                 # 豆包个人插件工程（shumai-reader：mcp.json / plugin.json / SKILL.md / 图标）
 ├── scripts/
 │   ├── publish.ps1         # 发布 H5 到豆包托管（app_17mhe8fvus6）
@@ -59,6 +67,20 @@ E:\开源软件\书脉智能体
 ├── README.md
 └── .gitignore
 ```
+
+## Android APP
+
+```powershell
+# 构建 APK（需要 JDK 17 + Android SDK build-tools 34；默认复用 E:\开源软件\小阮\tools）
+pwsh -File build_apk.ps1
+# 产物：dist\shumai-agent-v1.2.0.apk（中文名副本：dist\书脉-读书智能体-v1.2.0.apk）
+adb install -r dist\shumai-agent-v1.2.0.apk
+```
+
+- APP 内置整份书脉页面，**离线可用**（速读、概念动画、书架等都在本地）
+- 小阮同款 `ShumaiNative` 原生 HTTPS 通道：APP 内调用大模型不走 WebView 的 CORS 限制
+- 支持从手机里选择 PDF / DOC / DOCX / TXT / 图片导入
+- 签名文件 `keystore/shumai-release.keystore`（本地保存，不提交）；包名 `com.shumai.agent`
 
 ## 本地预览
 

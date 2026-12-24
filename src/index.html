@@ -3968,6 +3968,27 @@ function aiEndpoint(base){
   return b + '/chat/completions';
 }
 
+/* APP 原生通道：安卓 WebView 里通过 ShumaiNative.request 走原生网络栈，绕开 CORS */
+const _smNativePending = {};
+window.__smHttpResult = function(reqId, status, resp){
+  const p = _smNativePending[reqId];
+  if (!p) return;
+  delete _smNativePending[reqId];
+  p.resolve({ status: Number(status), text: String(resp == null ? '' : resp) });
+};
+function nativePost(url, headers, body){
+  return new Promise(resolve => {
+    const id = 'r' + Date.now() + Math.random().toString(36).slice(2, 8);
+    _smNativePending[id] = { resolve: resolve };
+    try{
+      window.ShumaiNative.request(id, 'POST', url, JSON.stringify(headers), body);
+    }catch(e){
+      delete _smNativePending[id];
+      resolve({ status: -1, text: String((e && e.message) || e) });
+    }
+  });
+}
+
 async function apiChat(messages, opts){
   const cfg = getAiCfg();
   if (!aiReady(cfg)) throw new Error('还没配置大模型：点输入框上方的「⚡ 接入大模型」，填好接口地址、模型名和 API Key，保存后再试。');
@@ -3980,28 +4001,36 @@ async function apiChat(messages, opts){
     max_tokens: (opts && opts.max_tokens) || 1500,
     stream: false
   };
-  let res;
-  try{
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
-      body: JSON.stringify(payload)
-    });
-  }catch(e){
-    throw new Error('浏览器直连大模型被网络或跨域（CORS）拦截了。可以换一个支持浏览器直连的服务商 / 接口地址，或先不下线大模型、继续用本地速读。');
+  let status = 0, raw = '';
+  if (window.ShumaiNative && typeof window.ShumaiNative.request === 'function'){
+    const r = await nativePost(url, { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key }, JSON.stringify(payload));
+    if (r.status === -1) throw new Error('原生网络请求失败：' + r.text);
+    status = r.status; raw = r.text;
+  } else {
+    let res;
+    try{
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+        body: JSON.stringify(payload)
+      });
+    }catch(e){
+      throw new Error('浏览器直连大模型被网络或跨域（CORS）拦截了。可以换一个支持浏览器直连的服务商 / 接口地址，或先不下线大模型、继续用本地速读。');
+    }
+    status = res.status;
+    raw = await res.text();
   }
-  const raw = await res.text();
   let data = null;
   try{ data = JSON.parse(raw); }catch(e){}
-  if (res.status < 200 || res.status >= 300){
+  if (status < 200 || status >= 300){
     let detail = '';
     if (data && data.error){
       detail = typeof data.error === 'string' ? data.error : (data.error.message || data.error.code || JSON.stringify(data.error));
     }
     if (!detail) detail = String(raw || '').slice(0, 240);
-    if (res.status === 401 || res.status === 403) throw new Error('API Key 被拒绝（HTTP ' + res.status + '）：' + detail);
-    if (res.status === 404) throw new Error('接口地址或模型名不对（HTTP 404），检查 Base URL 和模型名。' + detail);
-    throw new Error('接口返回 HTTP ' + res.status + '：' + detail);
+    if (status === 401 || status === 403) throw new Error('API Key 被拒绝（HTTP ' + status + '）：' + detail);
+    if (status === 404) throw new Error('接口地址或模型名不对（HTTP 404），检查 Base URL 和模型名。' + detail);
+    throw new Error('接口返回 HTTP ' + status + '：' + detail);
   }
   if (data && data.error) throw new Error('模型返回错误：' + (data.error.message || JSON.stringify(data.error)));
   const choices = data && data.choices;

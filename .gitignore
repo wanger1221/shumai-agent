@@ -16,3 +16,9 @@ plugin/node_modules/
 # 发布临时目录
 shumai_publish/
 dist/
+
+# Android 本地产物 / 签名
+build/
+keystore/
+*.jks
+*.keystore
