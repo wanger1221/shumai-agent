@@ -497,7 +497,46 @@ button{cursor:pointer}
 
 <script>
 /* ============================================================
-   0. 小工具 & 全局状态
+   0. MCP Apps 宿主握手（豆包工作全屏/侧栏内嵌时必需）
+   宿主在收到 ui/notifications/initialized 之后才会展示页面。
+   ============================================================ */
+(function mcpAppHandshake(){
+  try {
+    if (window.parent === window) return; // 独立浏览器打开时无需握手
+    var reqId = 'shumai-ui-init-' + Date.now();
+    var settled = false;
+    function onMessage(e){
+      try {
+        var msg = e && e.data;
+        if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch (_) { return; } }
+        if (!msg || msg.jsonrpc !== '2.0') return;
+        try { console.info('[shumai] rx ' + (msg.method || ('id:' + msg.id))); } catch (_) {}
+        if (msg.id === reqId && msg.result && !settled){
+          settled = true;
+          window.removeEventListener('message', onMessage);
+          window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} }, '*');
+          try { console.info('[shumai] mcp-app initialized'); } catch (_) {}
+          setTimeout(function(){ try { window.parent.postMessage({ jsonrpc: '2.0', id: 'shumai-req-full-1', method: 'ui/request-display-mode', params: { mode: 'fullscreen' } }, '*'); console.info('[shumai] send request-display-mode'); } catch (_) {} }, 80);
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('message', onMessage);
+    try { console.info('[shumai] send ui/initialize'); } catch (_) {}
+    window.parent.postMessage({
+      jsonrpc: '2.0',
+      id: reqId,
+      method: 'ui/initialize',
+      params: {
+        appInfo: { name: '书脉·读书智能体', version: '1.4.1' },
+        appCapabilities: { availableDisplayModes: ['fullscreen'] },
+        protocolVersion: '2026-01-26'
+      }
+    }, '*');
+  } catch (_) {}
+})();
+
+/* ============================================================
+   0.1 小工具 & 全局状态
    ============================================================ */
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
