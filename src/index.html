@@ -86,6 +86,41 @@ button{cursor:pointer}
 .daily-go{flex:none;color:var(--ink-3);font-size:17px;align-self:center;line-height:1}
 .daily-empty{padding:16px 8px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7}
 .daily-foot{font-size:10.5px;color:var(--ink-3);line-height:1.65;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.daily-item.sel{border-color:var(--green);background:#F2F8F4}
+.daily-check{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #C9B78F;display:grid;place-items:center;font-size:13px;color:var(--green);background:#FFFDF8;margin-top:2px;font-weight:800;line-height:1}
+.daily-item.sel .daily-check{background:var(--green);border-color:var(--green);color:#fff}
+.daily-rank.hide{display:none}
+.daily-select-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:8px 9px 8px 12px;border-radius:14px;background:var(--green-soft);border:1px solid rgba(31,97,78,.16)}
+.daily-select-bar span{font-size:12px;color:var(--green);font-weight:700}
+.daily-select-actions{display:flex;gap:6px}
+.daily-primary{border:0;border-radius:99px;background:var(--green);color:#F4EFE2;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;line-height:1.3;white-space:nowrap}
+.daily-primary:disabled{opacity:.4}
+.daily-secondary{border:1px solid var(--line);border-radius:99px;background:#FFFDF7;color:var(--ink-2);font-size:12px;padding:7px 10px;cursor:pointer;line-height:1.3;white-space:nowrap}
+.perm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.perm-row-txt{flex:1;min-width:0}
+.perm-row b{display:block;font-size:14px;color:var(--ink);font-family:var(--serif);font-weight:800}
+.perm-row i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);line-height:1.6;margin-top:2px}
+.perm-switch{position:relative;flex:none;width:46px;height:26px}
+.perm-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;z-index:2;cursor:pointer}
+.perm-switch span{position:absolute;inset:0;border-radius:99px;background:#D8D0BF;transition:.2s}
+.perm-switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.perm-switch input:checked+span{background:var(--green)}
+.perm-switch input:checked+span::after{transform:translateX(20px)}
+.perm-note{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:11px 2px 12px}
+.net-annot-box{margin:10px 0 12px}
+.net-head{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink-2);margin:0 0 7px}
+.net-loading{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);padding:10px 12px;background:var(--paper);border-radius:12px;line-height:1.6}
+.net-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.net-card b{display:block;font-family:var(--serif);font-size:14px;color:var(--ink);margin-bottom:5px}
+.net-note{font-size:13px;line-height:1.8;color:var(--ink-2);margin:0}
+.net-src{font-size:11px;color:var(--ink-3);margin-top:7px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.net-src a{color:var(--green);text-decoration:underline}
+.net-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--green-soft);color:var(--green);margin-right:5px}
+.shelf-sub-head{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.08em;margin:14px 2px 8px}
+.wish-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#FBF7EC;border:1px dashed #D8C59E;margin-bottom:9px}
+.wish-main{flex:1;min-width:0}
+.wish-main b{display:block;font-family:var(--serif);font-size:14.5px;color:var(--ink);line-height:1.45}
+.wish-main i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.55}
 .daily-status{display:inline-flex;align-items:center;gap:4px}
 .daily-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
 .de-row{background:#FFFDF8;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px}
@@ -488,6 +523,9 @@ button{cursor:pointer}
           </div>
         </div>
         <div class="brand-actions">
+          <button class="icon-btn" data-act="open-app-perms" aria-label="应用权限" title="应用权限">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.8v5.3c0 4.3-2.8 7.9-7 9.5-4.2-1.6-7-5.2-7-9.5V6l7-2.8z"/><path d="M8.8 12.1l2.1 2.1 4.3-4.4"/></svg>
+          </button>
           <button class="icon-btn" data-act="open-ai-config" aria-label="智能体设置" title="智能体设置">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/></svg>
           </button>
@@ -532,12 +570,20 @@ button{cursor:pointer}
           </div>
           <div class="daily-actions">
             <button type="button" class="daily-btn" id="dailyRefreshBtn" data-act="refresh-daily">刷新</button>
+            <button type="button" class="daily-btn" id="dailySelectBtn" data-act="daily-select-toggle">选书</button>
             <button type="button" class="daily-btn" id="dailyEditBtn" data-act="edit-daily">编辑</button>
           </div>
         </div>
         <div class="daily-tabs" id="dailyTabs"></div>
         <div class="daily-list" id="dailyList"><div class="daily-empty">正在拉取今天的推荐书单…</div></div>
-        <div class="daily-foot" id="dailyFoot">数据来自公开榜单与话题，每天自动更新；点「编辑」可在手机上增删条目并发布。</div>
+        <div class="daily-select-bar hidden" id="dailySelectBar">
+          <span id="dailySelCount">已选 0 本</span>
+          <div class="daily-select-actions">
+            <button type="button" class="daily-secondary" data-act="daily-select-all">全选本页</button>
+            <button type="button" class="daily-primary" id="dailyAddBtn" data-act="daily-add-selected">加入书库</button>
+          </div>
+        </div>
+        <div class="daily-foot" id="dailyFoot">只推荐经典与口碑好书，每天自动更新；点「选书」勾选后加入书库，点「编辑」可调整或点右上角盾牌设置应用权限。</div>
       </div>
 
       <div class="sec-head"><span>示例书 · 先体验</span><i>点开即读</i></div>
@@ -579,7 +625,7 @@ button{cursor:pointer}
   </section>
 
   <div id="sheetRoot"></div>
-  <div class="annot-fab" id="annotFab" data-act="lookup-annot">✦ 查学者注解</div>
+  <div class="annot-fab" id="annotFab" data-act="lookup-annot">✦ 查注解</div>
   <div id="toast" class="toast"></div>
   <div id="jobBar" class="job-bar hidden" data-act="open-job" role="button" aria-label="查看读取进度">
     <div class="job-bar-txt"><b id="jobBarLabel">正在读取…</b><i id="jobBarPct">0%</i></div>
@@ -619,7 +665,7 @@ button{cursor:pointer}
       id: reqId,
       method: 'ui/initialize',
       params: {
-        appInfo: { name: '书脉·读书智能体', version: '1.4.4' },
+        appInfo: { name: '书脉·读书智能体', version: '1.4.5' },
         appCapabilities: { availableDisplayModes: ['fullscreen'] },
         protocolVersion: '2026-01-26'
       }
@@ -3179,6 +3225,7 @@ const STORE = {
     }catch(e){ S.books = []; }
   },
   save(){
+    if (!isPermOn('saveLocal')) return;
     const snapshot = () => S.books.map(b => Object.assign({}, b, { chapters: b.chapters.map(c => Object.assign({}, c)) }));
     try{
       let data = snapshot();
@@ -5100,7 +5147,66 @@ function renderSearchHot(){
   if (ct) ct.textContent = String(BOOK_LIB.length);
 }
 /* ============================================================
-   每日推荐（抖音 / 番茄小说 / 豆瓣 / 当当）+ 手机编辑
+   应用权限与联网设置（手机端直接开关；安卓可跳系统权限页）
+   ============================================================ */
+const PERM_KEY = 'shumai.perms.v1';
+const PERM_DEF = { net: true, daily: true, llm: true, autoResume: true, saveLocal: true };
+const ANNOT_BACKEND_KEY = 'shumai.annot.backend.v1';
+function getPerms(){
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(PERM_KEY) || '{}') || {}; } catch (e) { p = {}; }
+  const out = Object.assign({}, PERM_DEF);
+  Object.keys(PERM_DEF).forEach(k => { if (typeof p[k] === 'boolean') out[k] = p[k]; });
+  return out;
+}
+function isPermOn(k){
+  const p = getPerms();
+  return p[k] !== false;
+}
+function setPerm(k, on){
+  const p = getPerms();
+  p[k] = !!on;
+  try { localStorage.setItem(PERM_KEY, JSON.stringify(p)); } catch (e) {}
+}
+function getAnnotBackendCfg(){
+  try { const c = JSON.parse(localStorage.getItem(ANNOT_BACKEND_KEY) || '{}'); return (c && typeof c === 'object') ? c : {}; } catch (e) { return {}; }
+}
+function openAppPermSheet(){
+  const p = getPerms();
+  const hasNative = !!(window.ShumaiNative && typeof window.ShumaiNative.openAppSettings === 'function');
+  const be = getAnnotBackendCfg();
+  const row = (key, title, desc) => `<div class="perm-row">
+    <div class="perm-row-txt"><b>${esc(title)}</b><i>${esc(desc)}</i></div>
+    <label class="perm-switch"><input type="checkbox" class="perm-toggle" data-perm="${key}" ${p[key] ? 'checked' : ''} aria-label="${esc(title)}"><span></span></label>
+  </div>`;
+  openSheet(`
+    <div class="sheet-head"><div class="sheet-title">应用权限与联网</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
+    <div class="sheet-body">
+      <div class="rd-hint">在手机上直接控制书脉能用哪些能力，关掉后书脉不会再发起对应请求；设置立即生效并记在本机。</div>
+      ${row('net', '联网检索', '允许联网搜书、拉取每日好书推荐、查联网注疏（百度百科等公开来源）')}
+      ${row('daily', '每日好书推荐自动同步', '每天启动时从 GitHub 拉取最新好书推荐；关闭后只看本机缓存')}
+      ${row('llm', '大模型 / 智能体', '允许向你自己配置的大模型接口发送请求（API Key 只在本机）')}
+      ${row('autoResume', '后台续读与重开直达', '允许上传 / 扫描件在后台继续读取，重开应用后自动恢复任务')}
+      ${row('saveLocal', '本地保存书架与笔记', '允许把书架、想读书单、读书记忆保存在本机')}
+      <div class="perm-note">🌐 系统权限说明：书脉安卓版只申请「网络」权限；文件通过手机系统文件选择器读取，不需要存储或相册权限。当前环境：${hasNative ? '安卓安装包（可直接跳系统设置）' : '浏览器 / H5（系统权限请到手机系统设置或浏览器设置里改）'}。</div>
+      <button class="btn-soft" type="button" data-act="open-system-perms" style="width:100%;margin-bottom:12px">${hasNative ? '打开手机系统应用权限设置' : '查看如何更改系统权限'}</button>
+      <div class="de-cloud" style="margin-top:0">
+        <details ${be.url ? 'open' : ''}>
+          <summary>后台注疏检索接口（可选 · 进阶）</summary>
+          <div class="de-hint">默认不填也能用：书脉会通过百度百科等公开接口联网查别人写过的注解，并和本地权威学者注疏分开标注。如果你有自己的后台算法接口，填在这里会优先调用它。<br>接口约定：POST JSON <code>{"query":"选中文本","book":"书名","author":"作者"}</code>，返回 <code>{"items":[{"scholar":"作者/来源","src":"出处","note":"注解内容","url":"原文链接"}]}</code>。</div>
+          <input id="permBackendUrl" class="de-input" placeholder="https://你的接口/search-annotations" value="${esc(be.url || '')}" autocapitalize="off" spellcheck="false">
+          <input id="permBackendKey" class="de-input" type="password" placeholder="${be.key ? '已保存密钥（留空沿用）' : '接口密钥（可选，Bearer 认证）'}" autocomplete="off">
+          <button class="btn-soft ghost" type="button" data-act="perm-save-backend" style="width:100%">保存后台接口</button>
+          <div class="de-msg" id="permBackendMsg"></div>
+        </details>
+      </div>
+      <button class="btn-primary" type="button" data-act="perm-save-close" style="margin-top:14px">完成</button>
+      <div style="height:10px"></div>
+    </div>`, { cls: 'tall' });
+}
+
+/* ============================================================
+   每日推荐（好书推荐 / 抖音读书 / 豆瓣 / 当当文学）
    ============================================================ */
 const DAILY_FEED_URLS = [
   'https://cdn.jsdelivr.net/gh/wanger1221/shumai-agent@main/data/daily-recommendations.json',
@@ -5108,44 +5214,70 @@ const DAILY_FEED_URLS = [
   'https://cdn.statically.io/gh/wanger1221/shumai-agent/main/data/daily-recommendations.json'
 ];
 const DAILY_SOURCE_META = [
-  { id: 'douyin', name: '抖音' },
-  { id: 'fanqie', name: '番茄小说' },
+  { id: 'curated', name: '好书推荐' },
+  { id: 'douyin', name: '抖音读书' },
   { id: 'douban', name: '豆瓣' },
-  { id: 'dangdang', name: '当当' }
+  { id: 'dangdang', name: '当当文学' }
 ];
-const DAILY_KEYS = { cache: 'shumai_daily_cache_v1', local: 'shumai_daily_local_v1', gh: 'shumai_daily_gh_v1' };
+const DAILY_KEYS = { cache: 'shumai_daily_cache_v2', local: 'shumai_daily_local_v2', gh: 'shumai_daily_gh_v1' };
+const WISH_KEY = 'shumai.wishlist.v1';
+let WISH = [];
+function loadWish(){
+  try { const a = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); WISH = Array.isArray(a) ? a.filter(x => x && x.title) : []; } catch (e) { WISH = []; }
+  return WISH;
+}
+function saveWish(){
+  if (!isPermOn('saveLocal')) return;
+  try { localStorage.setItem(WISH_KEY, JSON.stringify(WISH)); } catch (e) {}
+}
+function wishAdd(it){
+  const k = dailyNorm(it.title);
+  if (!k) return false;
+  if (WISH.some(x => dailyNorm(x.title) === k)) return false;
+  WISH.unshift({ id: it.id || ('wish-' + Date.now().toString(36)), title: String(it.title || '').trim(), author: String(it.author || '').trim(), reason: String(it.reason || '').trim(), source: it.source || '', sourceName: it.sourceName || dailySourceName(it.source || ''), url: it.url || '', addedAt: Date.now() });
+  return true;
+}
+function wishDel(id){
+  const i = WISH.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const w = WISH[i];
+  if (pendingWishDel && pendingWishDel.id === id && Date.now() - pendingWishDel.at < 3200){
+    WISH.splice(i, 1); pendingWishDel = null; saveWish(); renderHome(); toast('已从想读清单移除《' + w.title + '》');
+  } else { pendingWishDel = { id, at: Date.now() }; toast('再点一次删除，确认移除《' + w.title + '》'); }
+}
+let pendingWishDel = null;
 const DAILY_FALLBACK = {
   date: '',
   updatedAt: '',
-  notes: '内置示例书单：联网后会自动同步每日最新榜单；点「刷新」可重新拉取。',
+  notes: '内置好书推荐：只选经典与口碑好书；联网后会自动同步每日最新推荐。',
   sources: [
-    { id: 'douyin', name: '抖音', sub: '抖音读书热门 · 每日轮换', items: [
-      { id: 'fb-dy-1', title: '小巷人家', author: '大米', reason: '抖音读书热门池 · 年代生活与家庭群像', desc: '影视化带动原著热销。', url: 'https://www.douyin.com/search/' + encodeURIComponent('小巷人家 书') },
-      { id: 'fb-dy-2', title: '我的母亲做保洁', author: '张小满', reason: '抖音读书热门池 · 素人写作与母亲叙事', desc: '2025—2026 年话题度很高的非虚构作品。', url: 'https://www.douyin.com/search/' + encodeURIComponent('我的母亲做保洁 书') },
-      { id: 'fb-dy-3', title: '活着', author: '余华', reason: '短视频读书区常青树 · 普通人的苦难与韧性', desc: '经久不衰的当代文学经典。', url: 'https://www.douyin.com/search/' + encodeURIComponent('活着 余华') },
-      { id: 'fb-dy-4', title: '认知觉醒', author: '周岭', reason: '个人成长与元认知 · 读书博主常讲', desc: '从大脑机制出发讲自我提升。', url: 'https://www.douyin.com/search/' + encodeURIComponent('认知觉醒 书') }
+    { id: 'curated', name: '好书推荐', sub: '经典好书 · 每日精选（编辑整理）', items: [
+      { id: 'fb-cur-1', title: '活着', author: '余华', reason: '好书推荐 · 中国当代文学 · 编辑精选', desc: '普通人的苦难与韧性，余华代表作。', url: 'https://book.douban.com/subject_search?search_text=' + encodeURIComponent('活着') },
+      { id: 'fb-cur-2', title: '我与地坛', author: '史铁生', reason: '好书推荐 · 中国当代散文 · 编辑精选', desc: '在残缺与苦难中重新思考生命意义。', url: 'https://book.douban.com/subject_search?search_text=' + encodeURIComponent('我与地坛') },
+      { id: 'fb-cur-3', title: '乡土中国', author: '费孝通', reason: '好书推荐 · 社会学 · 编辑精选', desc: '理解中国基层社会的经典概念：差序格局。', url: 'https://book.douban.com/subject_search?search_text=' + encodeURIComponent('乡土中国') },
+      { id: 'fb-cur-4', title: '万历十五年', author: '黄仁宇', reason: '好书推荐 · 历史 · 编辑精选', desc: '从一个平常年份看明代制度与人物命运。', url: 'https://book.douban.com/subject_search?search_text=' + encodeURIComponent('万历十五年') }
     ]},
-    { id: 'fanqie', name: '番茄小说', sub: '番茄小说阅读榜', items: [
-      { id: 'fb-fq-1', title: '骇夜：我在恐怖游戏里暴富', author: '阿一不是阿二', reason: '番茄小说男频阅读榜 · 悬疑脑洞', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('骇夜：我在恐怖游戏里暴富') },
-      { id: 'fb-fq-2', title: '神通者', author: '天蚕土豆', reason: '番茄小说男频阅读榜 · 传统玄幻', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('神通者') },
-      { id: 'fb-fq-3', title: '十日终焉', author: '杀虫队队员', reason: '番茄小说悬疑脑洞高分作品', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('十日终焉') },
-      { id: 'fb-fq-4', title: '我在精神病院学斩神', author: '三九音域', reason: '番茄小说都市高武热门', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('我在精神病院学斩神') }
+    { id: 'douyin', name: '抖音读书', sub: '抖音读书热门 · 每日轮换', items: [
+      { id: 'fb-dy-1', title: '额尔古纳河右岸', author: '迟子建', reason: '抖音读书热门池 · 经典文学', desc: '董宇辉等读书博主反复推荐；鄂温克民族百年迁徙与生死。', url: 'https://www.douyin.com/search/' + encodeURIComponent('额尔古纳河右岸 读书') },
+      { id: 'fb-dy-2', title: '长安的荔枝', author: '马伯庸', reason: '抖音读书热门池 · 历史小说', desc: '影视热播带动原著翻红；小人物的职场与命运。', url: 'https://www.douyin.com/search/' + encodeURIComponent('长安的荔枝 读书') },
+      { id: 'fb-dy-3', title: '被讨厌的勇气', author: '岸见一郎 / 古贺史健', reason: '抖音读书热门池 · 心理成长', desc: '阿德勒心理学入门，短视频情绪成长类高频推荐。', url: 'https://www.douyin.com/search/' + encodeURIComponent('被讨厌的勇气 读书') },
+      { id: 'fb-dy-4', title: '苏东坡传', author: '林语堂', reason: '抖音读书热门池 · 人物传记', desc: '看苏东坡如何在逆境中保持旷达。', url: 'https://www.douyin.com/search/' + encodeURIComponent('苏东坡传 读书') }
     ]},
     { id: 'douban', name: '豆瓣', sub: '豆瓣读书 Top250', items: [
       { id: 'fb-db-1', title: '红楼梦', author: '(清)曹雪芹', reason: '豆瓣读书 Top250 · 评分 9.7', desc: '', url: 'https://book.douban.com/top250' },
       { id: 'fb-db-2', title: '活着', author: '余华', reason: '豆瓣读书 Top250 · 评分 9.4', desc: '', url: 'https://book.douban.com/top250' },
-      { id: 'fb-db-3', title: '哈利·波特', author: '[英] J·K·罗琳', reason: '豆瓣读书 Top250 · 评分 9.7', desc: '', url: 'https://book.douban.com/top250' },
+      { id: 'fb-db-3', title: '百年孤独', author: '加西亚·马尔克斯', reason: '豆瓣读书 Top250 · 世界文学经典', desc: '', url: 'https://book.douban.com/top250' },
       { id: 'fb-db-4', title: '1984', author: '[英] 乔治·奥威尔', reason: '豆瓣读书 Top250 · 评分 9.4', desc: '', url: 'https://book.douban.com/top250' }
     ]},
-    { id: 'dangdang', name: '当当', sub: '当当近7日畅销榜', items: [
-      { id: 'fb-dd-1', title: '十二岁的旅程', author: '(美)赖清河', reason: '当当图书近7日畅销榜', desc: '', url: 'https://www.dangdang.com' },
-      { id: 'fb-dd-2', title: '北京法源寺', author: '李敖', reason: '当当图书近7日畅销榜', desc: '', url: 'https://www.dangdang.com' },
-      { id: 'fb-dd-3', title: '乡土中国', author: '费孝通', reason: '常销社科经典', desc: '', url: 'https://www.dangdang.com' },
-      { id: 'fb-dd-4', title: '活着', author: '余华', reason: '常销文学经典', desc: '', url: 'https://www.dangdang.com' }
+    { id: 'dangdang', name: '当当文学', sub: '当当文学近7日畅销榜', items: [
+      { id: 'fb-dd-1', title: '北京法源寺', author: '李敖', reason: '当当文学榜 · 近7日畅销', desc: '', url: 'https://www.dangdang.com' },
+      { id: 'fb-dd-2', title: '悉达多', author: '赫尔曼·黑塞', reason: '当当文学榜 · 近7日畅销', desc: '', url: 'https://www.dangdang.com' },
+      { id: 'fb-dd-3', title: '窄门', author: '安德烈·纪德', reason: '当当文学榜 · 近7日畅销', desc: '', url: 'https://www.dangdang.com' },
+      { id: 'fb-dd-4', title: '地下室手记', author: '陀思妥耶夫斯基', reason: '当当文学榜 · 近7日畅销', desc: '', url: 'https://www.dangdang.com' }
     ]}
   ]
 };
-let DAILY_STATE = { feed: null, source: 'all', loading: false, err: '' };
+let DAILY_STATE = { feed: null, source: 'all', loading: false, err: '', selectMode: false, selected: {} };
 let DAILY_DRAFT = null;
 let DAILY_EDIT_FILTER = 'all';
 
@@ -5163,10 +5295,15 @@ function dailySourceName(id){
 }
 function dailyNormalizeFeed(feed){
   if (!feed || !Array.isArray(feed.sources)) return null;
+  // 旧缓存里可能还有番茄小说爽文榜，直接丢弃
+  feed.sources = feed.sources.filter(s => s && s.id !== 'fanqie');
   feed.sources.forEach((s, si) => {
     if (!s.id) s.id = 'src' + si;
     if (!s.name) s.name = dailySourceName(s.id);
-    s.items = (s.items || []).filter(it => it && String(it.title || '').trim()).map((it, ii) => {
+    if (s.id === 'curated') s.name = '好书推荐';
+    if (s.id === 'douyin') s.name = '抖音读书';
+    if (s.id === 'dangdang') s.name = '当当文学';
+    s.items = (s.items || []).filter(it => it && it.source !== 'fanqie' && String(it.title || '').trim()).map((it, ii) => {
       if (!it.id) it.id = s.id + '-' + ii + '-' + dailyNorm(it.title).slice(0, 12);
       it.title = String(it.title).trim();
       if (!it.source) it.source = s.id;
@@ -5241,6 +5378,13 @@ async function loadDailyRecs(force){
   const local = dailyReadJSON(DAILY_KEYS.local);
   if (!DAILY_STATE.feed) DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache) || dailyFallbackFeed();
   const today = dailyTodayStr();
+  if (!isPermOn('daily') || !isPermOn('net')){
+    DAILY_STATE.loading = false;
+    DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache) || dailyFallbackFeed();
+    DAILY_STATE.err = !isPermOn('daily') ? '已在应用权限里关闭「每日好书推荐自动同步」' : '已在应用权限里关闭「联网检索」';
+    renderDailySection();
+    return;
+  }
   if (!force && cache && cache.date === today){
     DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache);
     DAILY_STATE.err = '';
@@ -5266,10 +5410,11 @@ async function loadDailyRecs(force){
     DAILY_STATE.feed = merged;
   } else {
     DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache) || dailyFallbackFeed();
-    DAILY_STATE.err = '网络暂时不可用，当前展示' + ((local || cache) ? '上次缓存的推荐' : '内置示例书单');
+    DAILY_STATE.err = '网络暂时不可用，当前展示' + ((local || cache) ? '上次缓存的推荐' : '内置好书推荐');
   }
   renderDailySection();
 }
+function dailyItemKey(srcId, it){ return srcId + '|' + (it.id || it.title || ''); }
 function renderDailySection(){
   const listEl = $('#dailyList'), tabsEl = $('#dailyTabs'), dateEl = $('#dailyDate'), footEl = $('#dailyFoot');
   if (!listEl || !tabsEl) return;
@@ -5277,21 +5422,22 @@ function renderDailySection(){
   const sources = feed.sources || [];
   if (dateEl){
     const date = feed.date || '';
-    dateEl.textContent = DAILY_STATE.loading ? '每天自动同步 · 正在同步…' : (date ? ('每天自动同步 · ' + date + ' 更新') : '每天自动同步 · 内置示例书单');
+    if (!isPermOn('daily')) dateEl.textContent = '每日自动同步已关闭 · 可在右上角盾牌里打开';
+    else if (!isPermOn('net')) dateEl.textContent = '联网权限已关闭 · 展示本机缓存';
+    else dateEl.textContent = DAILY_STATE.loading ? '每天自动同步 · 正在同步…' : (date ? ('每天自动同步 · ' + date + ' 更新') : '每天自动同步 · 内置好书推荐');
   }
   if (tabsEl){
-    const allCount = sources.reduce((n, s) => n + (s.items || []).length, 0);
     tabsEl.innerHTML = `<button type="button" class="daily-tab ${DAILY_STATE.source === 'all' ? 'on' : ''}" data-act="daily-tab" data-src="all">全部精选</button>` +
       sources.map(s => `<button type="button" class="daily-tab ${DAILY_STATE.source === s.id ? 'on' : ''}" data-act="daily-tab" data-src="${esc(s.id)}">${esc(s.name)}${(s.items || []).length ? ' ' + s.items.length : ''}</button>`).join('');
   }
   let rows = [];
   if (DAILY_STATE.source === 'all'){
     sources.forEach(s => { (s.items || []).slice(0, 3).forEach(it => rows.push({ s, it })); });
-    if (!rows.length) rows = [];
   } else {
     const s = sources.find(x => x.id === DAILY_STATE.source);
     if (s) rows = (s.items || []).map(it => ({ s, it }));
   }
+  const selectMode = !!DAILY_STATE.selectMode;
   if (!rows.length){
     listEl.innerHTML = `<div class="daily-empty">${DAILY_STATE.loading ? '正在拉取今天的推荐书单…' : '这个来源今天还没有推荐，点「刷新」重试，或点「编辑」手动添加一条。'}</div>`;
   } else {
@@ -5301,21 +5447,23 @@ function renderDailySection(){
       const desc = String(it.desc || '').trim();
       const showDesc = DAILY_STATE.source !== 'all' && desc && desc !== reason;
       const metaLine = [author, reason].filter(Boolean).join(' · ');
-      return `<button type="button" class="daily-item" data-act="daily-open" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">
-        <span class="daily-rank">${i + 1}</span>
+      const key = dailyItemKey(s.id, it);
+      const selected = !!DAILY_STATE.selected[key];
+      return `<button type="button" class="daily-item ${selected ? 'sel' : ''}" data-act="daily-open" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">
+        ${selectMode ? `<span class="daily-check">${selected ? '✓' : '+'}</span>` : `<span class="daily-rank">${i + 1}</span>`}
         <span class="daily-main">
           <b>《${esc(it.title)}》${it.edited ? '<span class="daily-badge">已编辑</span>' : ''}</b>
           ${metaLine ? `<i>${esc(metaLine)}</i>` : ''}
           ${showDesc ? `<em>${esc(desc.slice(0, 120))}</em>` : ''}
         </span>
-        <span class="daily-go">›</span>
+        ${selectMode ? '' : '<span class="daily-go">›</span>'}
       </button>`;
     }).join('');
   }
   if (footEl){
     const editedCount = sources.reduce((n, s) => n + (s.items || []).filter(x => x.edited).length, 0);
     const note = (DAILY_STATE.err ? DAILY_STATE.err + '。' : '') +
-      '来源：抖音读书热门 / 番茄小说阅读榜 / 豆瓣 Top250 / 当当畅销榜 · 点一本可直接精读或联网检索，点「编辑」可增删改' +
+      '只收经典与口碑好书 · 来源：好书推荐（编辑精选）/ 抖音读书 / 豆瓣 Top250 / 当当文学榜 · 点「选书」勾选后可批量加入书库' +
       (editedCount ? ('（已编辑 ' + editedCount + ' 条）') : '') + '。';
     footEl.textContent = note;
   }
@@ -5323,6 +5471,26 @@ function renderDailySection(){
   if (editBtn) editBtn.disabled = false;
   const refreshBtn = $('#dailyRefreshBtn');
   if (refreshBtn) refreshBtn.textContent = DAILY_STATE.loading ? '同步中…' : '刷新';
+  const selBtn = $('#dailySelectBtn');
+  if (selBtn){
+    selBtn.textContent = selectMode ? '取消选书' : '选书';
+    selBtn.classList.toggle('on', selectMode);
+  }
+  const bar = $('#dailySelectBar');
+  if (bar){
+    bar.classList.toggle('hidden', !selectMode);
+    if (selectMode){
+      const n = Object.keys(DAILY_STATE.selected).filter(k => DAILY_STATE.selected[k]).length;
+      const cnt = $('#dailySelCount'); if (cnt) cnt.textContent = '已选 ' + n + ' 本';
+      const addBtn = $('#dailyAddBtn'); if (addBtn) addBtn.disabled = n === 0;
+      const allBtn = $('[data-act="daily-select-all"]');
+      if (allBtn){
+        const visibleKeys = rows.map(({ s, it }) => dailyItemKey(s.id, it));
+        const allSel = visibleKeys.length > 0 && visibleKeys.every(k => DAILY_STATE.selected[k]);
+        allBtn.textContent = allSel ? '取消本页' : '全选本页';
+      }
+    }
+  }
 }
 function dailyFindItem(srcId, id){
   const feed = dailyCurrentFeed();
@@ -5338,9 +5506,55 @@ function dailyMatchBook(it){
   if (mine) return { type: 'book', b: mine };
   return null;
 }
+function dailyVisibleRows(){
+  const feed = dailyCurrentFeed();
+  const sources = feed.sources || [];
+  if (DAILY_STATE.source === 'all'){
+    const rows = [];
+    sources.forEach(s => { (s.items || []).slice(0, 3).forEach(it => rows.push({ s, it })); });
+    return rows;
+  }
+  const s = sources.find(x => x.id === DAILY_STATE.source);
+  return s ? (s.items || []).map(it => ({ s, it })) : [];
+}
+function dailyToggleSelect(srcId, id){
+  const it = dailyFindItem(srcId, id);
+  if (!it) return;
+  const key = dailyItemKey(srcId, it);
+  DAILY_STATE.selected[key] = !DAILY_STATE.selected[key];
+  renderDailySection();
+}
+function dailyAddToLibrary(items){
+  let bookCount = 0, wishCount = 0, existed = 0;
+  (items || []).forEach(pair => {
+    const it = pair.it || pair;
+    const hit = dailyMatchBook(it);
+    if (hit && hit.type === 'lib'){
+      const b = libToBook(hit.L);
+      if (b && !S.books.some(x => x.id === b.id)){
+        S.books.unshift(b);
+        bookCount++;
+      } else existed++;
+    } else if (hit && hit.type === 'book'){
+      existed++;
+    } else {
+      if (wishAdd(it)) wishCount++; else existed++;
+    }
+  });
+  if (S.books.length > 24) S.books = S.books.slice(0, 24);
+  STORE.save();
+  saveWish();
+  renderHome();
+  const parts = [];
+  if (bookCount) parts.push(bookCount + ' 本好书已加入书架');
+  if (wishCount) parts.push(wishCount + ' 本加入想读清单');
+  if (existed) parts.push(existed + ' 本已在书库');
+  return parts.join('，') || '没有可加入的书';
+}
 function dailyOpenItem(srcId, id){
   const it = dailyFindItem(srcId, id);
   if (!it) return;
+  if (DAILY_STATE.selectMode){ dailyToggleSelect(srcId, id); return; }
   const hit = dailyMatchBook(it);
   if (hit){
     if (hit.type === 'lib') openLibBook(hit.L);
@@ -5350,7 +5564,7 @@ function dailyOpenItem(srcId, id){
   const s = (dailyCurrentFeed().sources || []).find(x => x.id === srcId) || { id: srcId, name: dailySourceName(srcId) };
   const url = dailySafeUrl(it.url);
   openSheet(`
-    <div class="sheet-head"><div class="sheet-title">今日推荐 · ${esc(s.name)}</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
+    <div class="sheet-head"><div class="sheet-title">好书推荐 · ${esc(s.name)}</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
     <div class="sheet-body">
       <div class="sec-label">${esc(it.category || s.sub || '推荐书目')}</div>
       <h3 style="font-family:var(--serif);font-size:21px;color:var(--ink);margin:4px 0 6px;line-height:1.4">《${esc(it.title)}》</h3>
@@ -5358,10 +5572,11 @@ function dailyOpenItem(srcId, id){
       ${it.reason ? `<div class="quote-item" style="margin-top:0">${esc(it.reason)}</div>` : ''}
       ${it.desc ? `<p style="font-size:13px;line-height:1.8;color:var(--ink-2);margin:10px 0 0">${esc(it.desc)}</p>` : ''}
       <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
-        <button class="btn-soft" type="button" data-act="daily-read" data-title="${esc(it.title)}">让书脉联网找这本书</button>
+        <button class="btn-soft" type="button" data-act="daily-add-one" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">＋ 加入书库（想读）</button>
+        <button class="btn-soft ghost" type="button" data-act="daily-read" data-title="${esc(it.title)}">让书脉联网找这本书</button>
         ${url ? `<a class="btn-soft ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:block">去${esc(s.name)}看看</a>` : ''}
       </div>
-      <p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:12px 2px 0">书脉会先查内置书库和联网简介；如果暂时没有这本书，可以上传它的 PDF / 扫描件 / DOC，书脉读完给你完整脉络。</p>
+      <p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:12px 2px 0">加入书库后会出现在首页「我的书架 · 想读」；书脉会先查内置书库和联网简介，找不到可上传它的 PDF / 扫描件 / DOC，读完给你完整脉络。</p>
       <div style="height:10px"></div>
     </div>`, { cls: 'mid' });
 }
@@ -5572,6 +5787,7 @@ function renderHits(hits){
     </button>`).join('');
 }
 async function fetchOnlineIntro(q){
+  if (!isPermOn('net')) return null;
   const getJson = async (url, ms) => {
     const c = new AbortController();
     const id = setTimeout(() => c.abort(), ms);
@@ -5645,10 +5861,10 @@ function renderHome(){
     </button>`).join('');
 
   const wrap = $('#shelfWrap');
-  if (S.books.length){
+  if (S.books.length || WISH.length){
     wrap.classList.remove('hidden');
-    $('#shelfCount').textContent = S.books.length + ' 本';
-    $('#shelfList').innerHTML = S.books.map(b => `
+    $('#shelfCount').textContent = (S.books.length ? S.books.length + ' 本' : '') + (WISH.length ? (S.books.length ? ' · ' : '') + '想读 ' + WISH.length : '');
+    let shelfHtml = S.books.map(b => `
       <div class="shelf-item">
         ${coverHTML(b)}
         <div class="shelf-main">
@@ -5658,6 +5874,18 @@ function renderHome(){
         <button class="shelf-open" type="button" data-act="open-shelf" data-id="${esc(b.id)}">打开</button>
         <button class="shelf-del" type="button" data-act="del-book" data-id="${esc(b.id)}" aria-label="移出书架">${ICON.trash}</button>
       </div>`).join('');
+    if (WISH.length){
+      shelfHtml += `<div class="shelf-sub-head">想读清单 · ${WISH.length} 本（加入书库但还没精读的）</div>` + WISH.map(w => `
+        <div class="wish-item">
+          <div class="wish-main">
+            <b>《${esc(w.title)}》</b>
+            <i>${esc([w.author, w.reason].filter(Boolean).join(' · ').slice(0, 90))}</i>
+          </div>
+          <button class="shelf-open" type="button" data-act="wish-open" data-id="${esc(w.id)}">找书</button>
+          <button class="shelf-del" type="button" data-act="wish-del" data-id="${esc(w.id)}" aria-label="移出想读">${ICON.trash}</button>
+        </div>`).join('');
+    }
+    $('#shelfList').innerHTML = shelfHtml;
   } else {
     wrap.classList.add('hidden');
   }
@@ -6231,7 +6459,7 @@ function loadMem(){
   }catch(e){ MEM = { notes: [], attempts: [] }; }
   return MEM;
 }
-function saveMem(){ try{ localStorage.setItem(AI_MEM_KEY, JSON.stringify(MEM)); }catch(e){} }
+function saveMem(){ if (!isPermOn('saveLocal')) return; try{ localStorage.setItem(AI_MEM_KEY, JSON.stringify(MEM)); }catch(e){} }
 function dateStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
 let AGENT_PENDING = null;
@@ -6262,20 +6490,22 @@ window.__smHttpResult = function(reqId, status, resp){
   delete _smNativePending[reqId];
   p.resolve({ status: Number(status), text: String(resp == null ? '' : resp) });
 };
-function nativePost(url, headers, body){
+function nativeRequest(method, url, headers, body){
   return new Promise(resolve => {
     const id = 'r' + Date.now() + Math.random().toString(36).slice(2, 8);
     _smNativePending[id] = { resolve: resolve };
     try{
-      window.ShumaiNative.request(id, 'POST', url, JSON.stringify(headers), body);
+      window.ShumaiNative.request(id, method || 'POST', url, JSON.stringify(headers || {}), body || '');
     }catch(e){
       delete _smNativePending[id];
       resolve({ status: -1, text: String((e && e.message) || e) });
     }
   });
 }
+function nativePost(url, headers, body){ return nativeRequest('POST', url, headers, body); }
 
 async function apiChat(messages, opts){
+  if (!isPermOn('llm')) throw new Error('已在「应用权限」里关闭「大模型 / 智能体」：点首页右上角盾牌图标打开后再试。');
   const cfg = getAiCfg();
   if (!aiReady(cfg)) throw new Error('还没配置大模型：点输入框上方的「⚡ 接入大模型」，填好接口地址、模型名和 API Key，保存后再试。');
   const url = aiEndpoint(cfg.base);
@@ -6794,7 +7024,7 @@ function sendUserText(text){
     }, 380);
     return;
   }
-  if (aiReady()){
+  if (aiReady() && isPermOn('llm')){
     askAgent(t);
     return;
   }
@@ -6875,19 +7105,19 @@ function openReaderSheet(){
   const annoCount = (b.annos || []).length;
   const title = useOrig ? '原文 · 注疏' : (isLib ? '导读 · 注疏' : '原文 · 注疏');
   let hint = useOrig
-    ? `下面是<strong>公版古籍原文选段</strong>。长按或拖选你不懂的字词句 → 点「✦ 查学者注解」：只显示本库收录的<strong>真实学者注疏</strong>（朱熹、王弼、郑玄、郭象、毛郑、三家注、杨伯峻、陈鼓应、钱穆等），并标明出处；<strong>查不到就如实说未收录，绝不用算法编解释</strong>。`
+    ? `下面是<strong>公版古籍原文选段</strong>。长按或拖选不懂的字词句 → 点「✦ 查注解」：先显示本库真实学者注疏（朱熹、王弼、郑玄、郭象、毛郑、三家注、杨伯峻、陈鼓应、钱穆等），再联网搜索其他人写过的注解，两部分分开标注来源。`
     : (isLib
-      ? `下面是书脉整理的<strong>导读要点（不是原书原文）</strong>。长按或拖选关键词（如「差序格局」「圆圈正义」「差序」）→ 点「✦ 查学者注解」，会调出作者本人或研究者的权威论述并标明出处；没收录的不猜测。`
-      : `下面是你导入的原文。选中不懂的词句 → 点「✦ 查学者注解」，会在已收录的公版典籍与学者注疏中查找并标明出处；未收录则如实提示。`);
+      ? `下面是书脉整理的<strong>导读要点（不是原书原文）</strong>。长按或拖选关键词（如「差序格局」「圆圈正义」「差序」）→ 点「✦ 查注解」：先调出作者本人或研究者的权威论述，再联网搜索别人写过的注解，分开标注出处。`
+      : `下面是你导入的原文。选中不懂的词句 → 点「✦ 查注解」，会先查本地学者注疏，再联网搜索其他人写过的注解并标明来源；查不到会如实说明。`);
   if ((b.tags || []).indexOf('堪舆') >= 0) hint += `<br>📌 堪舆（风水）类典籍属于传统文化与古代地理文献，请作文化史阅读，<strong>不作为现实择居、占断的依据</strong>。`;
   if ((b.tags || []).indexOf('中医') >= 0) hint += `<br>📌 中医经典内容仅供学习了解，<strong>不构成用药或诊疗建议</strong>，看病请遵医嘱。`;
   openSheet(`
     <div class="sheet-head"><div class="sheet-title">${title} · 《${esc(b.title)}》</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
     <div class="sheet-body" id="readerBody">
-      <div class="rd-hint">${hint}<br>本库共收录本书 <strong>${annoCount}</strong> 条学者注解。</div>
+      <div class="rd-hint">${hint}<br>本库共收录本书 <strong>${annoCount}</strong> 条学者注解；联网注疏会实时检索，需在右上角盾牌「应用权限」里允许联网检索。</div>
       <div class="annot-result" id="annotResult"></div>
       ${items.map(p => `<div class="rd-card"><div class="rd-t">${esc(p.t)}</div><div class="rd-p ${p.orig ? '' : 'modern'}" data-selectable="1">${esc(p.text)}</div></div>`).join('')}
-      <p class="annot-disclaimer">注：古籍原文为公有领域文本；今人学者的注解均为语意转述并标注作者与著作，非逐字引用；受版权保护的现代著作仅提供书脉自写导读，不收录原文。每条注解都是真实学者观点/注疏的整理，不是算法生成的解释。</p>
+      <p class="annot-disclaimer">注：古籍原文为公有领域文本；本地今人学者注解均为语意转述并标注作者与著作，非逐字引用；受版权保护的现代著作仅提供书脉自写导读，不收录原文。联网注疏来自公开百科或你自己配置的后台接口，会单独标注来源，请点原文核对。</p>
       <div style="height:10px"></div>
     </div>`, { cls: 'tall' });
   $('#annotFab').classList.remove('show');
@@ -6907,6 +7137,110 @@ function readerSelectionCheck(){
   fab.classList.add('show');
 }
 
+let _annotReqId = 0;
+function annotCleanTerm(s){
+  return String(s || '').replace(/[\s\u3000]+/g, '').replace(/^[《〈“”"'‘’（(【\[]+|[》〉“”"'‘’）)】\]。，,、；;：:！!？?…—\-]+$/g, '').trim();
+}
+function annotSearchTerms(sel){
+  const raw = annotCleanTerm(sel);
+  const out = [];
+  if (raw) out.push(raw);
+  if (raw.length > 8){
+    const parts = String(sel).split(/[，。；：、！？,.;:!?\n]/).map(annotCleanTerm).filter(x => x.length >= 2 && x.length <= 12);
+    parts.sort((a, b) => b.length - a.length);
+    parts.forEach(p => { if (out.indexOf(p) < 0) out.push(p); });
+  }
+  return out.slice(0, 3);
+}
+function baikeJsonp(term){
+  return new Promise(resolve => {
+    const cb = '__shumaiBaike_' + Date.now() + '_' + Math.floor(Math.random() * 1e4);
+    const sc = document.createElement('script');
+    let done = false;
+    const finish = v => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { delete window[cb]; } catch (e) {}
+      if (sc.parentNode) sc.parentNode.removeChild(sc);
+      resolve(v);
+    };
+    const timer = setTimeout(() => finish(null), 6500);
+    window[cb] = data => finish(data);
+    sc.onerror = () => finish(null);
+    sc.src = 'https://baike.baidu.com/api/openapi/BaikeLemmaCardApi?scope=103&format=json&appid=379020&bk_key=' + encodeURIComponent(term) + '&bk_length=800&callback=' + cb;
+    sc.async = true;
+    document.head.appendChild(sc);
+  });
+}
+function baikeToAnnot(d, term){
+  if (!d || !d.title || (!d.abstract && !d.desc)) return null;
+  let note = String(d.abstract || '').replace(/\s+/g, ' ').trim();
+  if (!note) note = String(d.desc || '').trim();
+  if (note.length < 12) return null;
+  if (note.length > 520) note = note.slice(0, 520) + '…';
+  const url = 'https://baike.baidu.com/item/' + encodeURIComponent(String(d.title)) + '/' + encodeURIComponent(String(d.id || d.newLemmaId || ''));
+  return { key: String(d.title || term), scholar: '百度百科词条（编者整理）', src: '百度百科 · 《' + (d.title || term) + '》', note: note, url: url, via: '联网百科检索' };
+}
+async function fetchCustomBackendAnnot(sel, book){
+  const cfg = getAnnotBackendCfg();
+  if (!cfg || !cfg.url) return null;
+  if (!/^https?:\/\//i.test(cfg.url)) throw new Error('后台接口地址格式不对');
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
+  const payload = JSON.stringify({ query: sel, book: book ? (book.title || '') : '', author: book ? (book.author || '') : '' });
+  let status = 0, text = '';
+  if (window.ShumaiNative && typeof window.ShumaiNative.request === 'function'){
+    const r = await nativeRequest('POST', cfg.url, headers, payload);
+    status = r.status; text = r.text;
+  } else {
+    let res;
+    try { res = await fetch(cfg.url, { method: 'POST', headers: headers, body: payload }); }
+    catch (e) { throw new Error('网络或跨域被拦截'); }
+    status = res.status; text = await res.text();
+  }
+  if (status < 200 || status >= 300) throw new Error('HTTP ' + status);
+  let j = null; try { j = JSON.parse(text); } catch (e) { throw new Error('返回不是 JSON'); }
+  const arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.data) ? j.data : []));
+  return arr.map(x => ({
+    key: String(x.key || x.query || x.title || sel),
+    scholar: String(x.scholar || x.author || x.source || '后台注疏库'),
+    src: String(x.src || x.source || x.book || '自定义后台接口'),
+    note: String(x.note || x.content || x.annotation || x.text || '').trim(),
+    url: dailySafeUrl(x.url || x.link || ''),
+    via: '后台注疏接口'
+  })).filter(x => x.note).slice(0, 5);
+}
+async function fetchNetAnnotations(sel, book){
+  const items = [];
+  const errors = [];
+  const cfg = getAnnotBackendCfg();
+  if (cfg && cfg.url && isPermOn('net')){
+    try {
+      const arr = await fetchCustomBackendAnnot(sel, book);
+      if (arr && arr.length) items.push.apply(items, arr);
+    } catch (e) { errors.push('后台接口：' + ((e && e.message) || '连接失败')); }
+  }
+  if (!items.length && isPermOn('net')){
+    try {
+      const terms = annotSearchTerms(sel);
+      let netFail = false;
+      for (const term of terms){
+        let a = null;
+        for (let attempt = 0; attempt < 2 && !a; attempt++){
+          const d = await baikeJsonp(term);
+          if (!d){ netFail = true; continue; }
+          netFail = false;
+          a = baikeToAnnot(d, term);
+          if (!a) break;
+        }
+        if (a){ items.push(a); break; }
+      }
+      if (!items.length && netFail) errors.push('联网百科暂时连不上');
+    } catch (e) { errors.push('百科联网检索失败'); }
+  }
+  return { items: items, errors: errors };
+}
 function lookupAnnot(){
   const fab = $('#annotFab');
   if (fab) fab.classList.remove('show');
@@ -6928,20 +7262,41 @@ function lookupAnnot(){
   hits.sort((x, y) => y.sc - x.sc);
   hits = hits.slice(0, 3);
   const selShow = sel.length > 40 ? sel.slice(0, 40) + '…' : sel;
-  if (!hits.length){
-    res.innerHTML = `<div class="annot-empty"><b>「${esc(selShow)}」暂未收录学者注解。</b><br>本库坚持只给出真实学者（朱熹、王弼、郑玄、毛郑、郭象、三家注、杨伯峻、陈鼓应、钱穆等）的注疏与今人研究观点，因此<strong>不会用算法为你编一段解释</strong>。你可以试着选中更短的关键词（如四个字以内），或去问智能体书里的原文语境。</div>`;
-    res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    return;
-  }
-  res.innerHTML = `<div class="annot-head">✦ 权威注解 · 「${esc(selShow)}」</div>` + hits.map(h => {
-    const a = h.a;
-    return `<div class="annot-card">
-      <div class="annot-q">${esc(a.key)}</div>
-      <div class="annot-note">${esc(a.note)}</div>
-      <div class="annot-src"><span class="annot-badge">${a.src.indexOf('《') >= 0 ? '学术注疏' : '学术观点'}</span>${esc(a.scholar)}　${esc(a.src)}${(h.book && a.src.indexOf(h.book) < 0) ? `<span class="annot-badge other">出自《${esc(h.book)}》</span>` : ''}</div>
-    </div>`;
-  }).join('') + `<div class="annot-disclaimer">以上为真实学者注疏/论述的整理与转述，出处已标注；非算法生成。</div>`;
+  const localHtml = hits.length
+    ? `<div class="annot-head">✦ 本地权威注疏 · 「${esc(selShow)}」</div>` + hits.map(h => {
+        const a = h.a;
+        return `<div class="annot-card">
+          <div class="annot-q">${esc(a.key)}</div>
+          <div class="annot-note">${esc(a.note)}</div>
+          <div class="annot-src"><span class="annot-badge">${a.src.indexOf('《') >= 0 ? '学术注疏' : '学术观点'}</span>${esc(a.scholar)}　${esc(a.src)}${(h.book && a.src.indexOf(h.book) < 0) ? `<span class="annot-badge other">出自《${esc(h.book)}》</span>` : ''}</div>
+        </div>`;
+      }).join('')
+    : `<div class="annot-empty"><b>本地权威注疏库暂未收录「${esc(selShow)}」。</b><br>本库只收录真实学者（朱熹、王弼、郑玄、毛郑、郭象、三家注、杨伯峻、陈鼓应、钱穆等）的注疏，不会伪装成学者解释；下面会尝试联网搜索别人写过的注解。</div>`;
+  const canNet = isPermOn('net');
+  res.innerHTML = localHtml + (canNet
+    ? `<div class="net-annot-box" id="netAnnotBox"><div class="net-head">🌐 联网注疏 · 搜索别人写过的注解</div><div class="net-loading"><span class="spin"></span>正在连接后台算法检索「${esc(selShow)}」…</div></div>`
+    : `<div class="annot-empty" style="margin-top:10px">已在「应用权限」里关闭「联网检索」，所以只显示本地权威注疏。需要联网查别人注解时，点首页右上角盾牌图标打开。</div>`);
   res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (!canNet) return;
+  const reqId = ++_annotReqId;
+  fetchNetAnnotations(sel, b).then(out => {
+    if (reqId !== _annotReqId) return;
+    const box = $('#netAnnotBox');
+    if (!box) return;
+    const items = out.items || [], errors = out.errors || [];
+    if (!items.length){
+      box.innerHTML = `<div class="net-head">🌐 联网注疏</div><div class="annot-empty">联网没有检索到「${esc(selShow)}」的公开注解。${errors.length ? esc(errors.join('；')) + '。' : ''}<br>可以选中更短的关键词 / 人名 / 概念（2–8 个字）再试，或到「应用权限」里配置自己的后台注疏接口。</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="net-head">🌐 联网注疏 · 「${esc(selShow)}」</div>` + items.map(a => `<div class="net-card">
+      <b>${esc(a.key || a.scholar)}</b>
+      <p class="net-note">${esc(a.note)}</p>
+      <div class="net-src"><span><span class="net-tag">${esc(a.via || '联网注疏')}</span>${esc(a.scholar)} · ${esc(a.src)}</span>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">查看原文</a>` : ''}</div>
+    </div>`).join('') + `<div class="annot-disclaimer">以上是联网检索到的他人注解 / 百科内容，仅供理解参考，请点原文核对；本地权威学者注疏见上方，两者已分开标注。</div>`;
+  }).catch(() => {
+    const box = $('#netAnnotBox');
+    if (box) box.innerHTML = `<div class="net-head">🌐 联网注疏</div><div class="annot-empty">联网检索失败，请检查网络或在「应用权限」里确认已允许联网检索。</div>`;
+  });
 }
 
 let _selTimer = null;
@@ -6983,12 +7338,39 @@ document.addEventListener('click', e => {
   else if (act === 'clear-job'){ clearJobAndOpen(); }
   else if (act === 'open-reader'){ openReaderSheet(); }
   else if (act === 'lookup-annot'){ lookupAnnot(); }
+  else if (act === 'open-app-perms'){ openAppPermSheet(); }
+  else if (act === 'perm-save-close'){ closeSheet(); toast('应用权限已保存'); }
+  else if (act === 'open-system-perms'){
+    if (window.ShumaiNative && typeof window.ShumaiNative.openAppSettings === 'function'){
+      try { window.ShumaiNative.openAppSettings(); } catch (e) { toast('打不开系统设置，请到手机的「设置 → 应用 → 书脉」里修改'); }
+    } else {
+      toast('当前是 H5：请到手机系统设置里管理权限；安装安卓版可一键跳转');
+    }
+  }
+  else if (act === 'perm-save-backend'){
+    const msg = $('#permBackendMsg');
+    const url = (($('#permBackendUrl') && $('#permBackendUrl').value) || '').trim();
+    const keyVal = (($('#permBackendKey') && $('#permBackendKey').value) || '').trim();
+    const old = getAnnotBackendCfg();
+    if (url && !/^https?:\/\//i.test(url)){
+      if (msg){ msg.className = 'de-msg err'; msg.textContent = '接口地址要以 http(s):// 开头'; }
+      return;
+    }
+    try { localStorage.setItem(ANNOT_BACKEND_KEY, JSON.stringify({ url: url, key: keyVal || (url ? (old.key || '') : '') })); } catch (e) {}
+    if (msg){ msg.className = 'de-msg'; msg.textContent = url ? '已保存后台注疏接口：查询注解时会优先调用它。' : '已清空自定义接口，使用默认联网检索。'; }
+    toast('后台注疏接口已保存');
+  }
   else if (act === 'open-ai-config'){ openAiConfigSheet(); }
   else if (act === 'close-sheet'){ closeSheet(); }
   else if (act === 'open-about'){ openAboutSheet(); }
   else if (act === 'go-home'){ goHome(); }
   else if (act === 'open-demo'){ const d = DEMO_BOOKS.find(x => x.id === el.dataset.id); if (d) openDemo(d); }
   else if (act === 'open-shelf'){ const b = S.books.find(x => x.id === el.dataset.id); if (b) openBook(b); }
+  else if (act === 'wish-open'){
+    const w = WISH.find(x => x.id === el.dataset.id);
+    if (w){ const inp = $('#bookSearch'); if (inp) inp.value = w.title; const sc = $('#homeScroll'); if (sc) sc.scrollTop = 0; runSearch(w.title); }
+  }
+  else if (act === 'wish-del'){ wishDel(el.dataset.id); }
   else if (act === 'open-lib'){ const L = BOOK_LIB.find(x => x.id === el.dataset.id); if (L) openLibBook(L); }
   else if (act === 'open-library'){ openLibrarySheet(); }
   else if (act === 'lib-pick'){ const L = BOOK_LIB.find(x => x.id === el.dataset.id); if (L){ closeSheet(); openLibBook(L); } }
@@ -7001,7 +7383,46 @@ document.addEventListener('click', e => {
   else if (act === 'quiz-opt'){ answerQuiz(el); }
   else if (act === 'quiz-new'){ newQuiz(); }
   else if (act === 'daily-tab'){ DAILY_STATE.source = el.dataset.src || 'all'; renderDailySection(); }
-  else if (act === 'refresh-daily'){ loadDailyRecs(true).catch(() => {}); }
+  else if (act === 'refresh-daily'){
+    if (!isPermOn('daily') || !isPermOn('net')){ toast('已在应用权限里关闭联网 / 每日推荐，请先点右上角盾牌打开'); return; }
+    loadDailyRecs(true).catch(() => {});
+  }
+  else if (act === 'daily-select-toggle'){
+    DAILY_STATE.selectMode = !DAILY_STATE.selectMode;
+    DAILY_STATE.selected = {};
+    renderDailySection();
+    if (DAILY_STATE.selectMode) toast('点条目勾选，可多选后加入书库');
+  }
+  else if (act === 'daily-select-all'){
+    const rows = dailyVisibleRows();
+    const keys = rows.map(r => dailyItemKey(r.s.id, r.it));
+    const allSel = keys.length > 0 && keys.every(k => DAILY_STATE.selected[k]);
+    keys.forEach(k => { if (allSel) delete DAILY_STATE.selected[k]; else DAILY_STATE.selected[k] = true; });
+    renderDailySection();
+  }
+  else if (act === 'daily-add-selected'){
+    const feed = dailyCurrentFeed();
+    const pairs = [];
+    Object.keys(DAILY_STATE.selected).forEach(k => {
+      if (!DAILY_STATE.selected[k]) return;
+      (feed.sources || []).forEach(s => {
+        (s.items || []).forEach(it => { if (dailyItemKey(s.id, it) === k) pairs.push({ s: s, it: it }); });
+      });
+    });
+    if (!pairs.length){ toast('先点选要加入书库的书'); return; }
+    const msg = dailyAddToLibrary(pairs);
+    DAILY_STATE.selected = {};
+    DAILY_STATE.selectMode = false;
+    renderDailySection();
+    toast(msg);
+  }
+  else if (act === 'daily-add-one'){
+    const it = dailyFindItem(el.dataset.src, el.dataset.id);
+    if (!it) return;
+    const msg = dailyAddToLibrary([{ it: it }]);
+    closeSheet(true);
+    toast(msg);
+  }
   else if (act === 'edit-daily'){ openDailyEditSheet(); }
   else if (act === 'daily-open'){ dailyOpenItem(el.dataset.src, el.dataset.id); }
   else if (act === 'daily-read'){
@@ -7094,7 +7515,18 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (!t || !t.classList || !t.classList.contains('de-src') || !DAILY_DRAFT) return;
+  if (!t || !t.classList) return;
+  if (t.classList.contains('perm-toggle')){
+    const k = t.dataset.perm;
+    if (!k) return;
+    setPerm(k, t.checked);
+    const names = { net: '联网检索', daily: '每日好书推荐自动同步', llm: '大模型 / 智能体', autoResume: '后台续读与重开直达', saveLocal: '本地保存书架与笔记' };
+    toast((t.checked ? '已允许：' : '已关闭：') + (names[k] || k));
+    if ((k === 'daily' || k === 'net') && t.checked) loadDailyRecs(false).catch(() => {});
+    renderDailySection();
+    return;
+  }
+  if (!t.classList.contains('de-src') || !DAILY_DRAFT) return;
   const row = t.closest('.de-row');
   if (!row) return;
   const it = DAILY_DRAFT.items[Number(row.dataset.i)];
@@ -7109,6 +7541,7 @@ window.addEventListener('resize', () => { /* 画布每帧自适应，无需处�
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   loadDailyRecs(false).catch(() => {});
+  if (!isPermOn('autoResume')) return;
   if (activeJob && activeJob.status === 'done'){
     const b = S.books.find(x => x.id === activeJob.bookId);
     if (b){ presentDoneJob(activeJob, b); return; }
@@ -7122,13 +7555,14 @@ document.addEventListener('visibilitychange', () => {
 
 function init(){
   try { STORE.load(); } catch (e) { S.books = []; }
+  try { loadWish(); } catch (e) { WISH = []; }
   try { loadMem(); } catch (e) { MEM = { notes: [], attempts: [] }; }
   renderHome();
   renderDailySection();
   loadDailyRecs(false).catch(() => { renderDailySection(); });
   bindSearch();
   renderQuickChips();
-  resumeImportJob().catch(() => {});
+  if (isPermOn('autoResume')) resumeImportJob().catch(() => {});
 }
 init();
 </script>

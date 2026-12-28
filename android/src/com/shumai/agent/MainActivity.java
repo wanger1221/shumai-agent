@@ -158,6 +158,28 @@ public class MainActivity extends Activity {
      * 只允许 HTTPS；API Key 仅保存在手机本地并直接发往用户填写的服务商。
      */
     private class NativeBridge {
+        /** 打开本应用的系统权限设置页，让用户在手机上直接查看/修改应用权限 */
+        @JavascriptInterface
+        public void openAppSettings() {
+            main.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(Uri.parse("package:" + getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception e) {
+                        try {
+                            Intent i2 = new Intent(android.provider.Settings.ACTION_SETTINGS);
+                            i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(i2);
+                        } catch (Exception ignored) { }
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void request(final String reqId, final String method, final String url,
                             final String headersJson, final String body) {
