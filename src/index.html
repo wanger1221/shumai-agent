@@ -5209,10 +5209,15 @@ function openAppPermSheet(){
    每日推荐（好书推荐 / 抖音读书 / 豆瓣 / 当当文学）
    ============================================================ */
 const DAILY_FEED_URLS = [
+  'https://gh-proxy.com/https://raw.githubusercontent.com/wanger1221/shumai-agent/main/data/daily-recommendations.json',
   'https://cdn.jsdelivr.net/gh/wanger1221/shumai-agent@main/data/daily-recommendations.json',
   'https://raw.githubusercontent.com/wanger1221/shumai-agent/main/data/daily-recommendations.json',
   'https://cdn.statically.io/gh/wanger1221/shumai-agent/main/data/daily-recommendations.json'
 ];
+function dailyFeedIsFresh(j){
+  if (!j || !Array.isArray(j.sources) || !j.sources.length) return false;
+  return j.sources.some(s => s && s.id === 'curated' && Array.isArray(s.items) && s.items.length > 0);
+}
 const DAILY_SOURCE_META = [
   { id: 'curated', name: '好书推荐' },
   { id: 'douyin', name: '抖音读书' },
@@ -5336,7 +5341,7 @@ function dailyFetchFirst(){
     const timer = setTimeout(() => finish(null), 6500);
     DAILY_FEED_URLS.forEach(url => {
       dailyFetchJson(url, 6000).then(j => {
-        if (j && Array.isArray(j.sources) && j.sources.length) finish(j);
+        if (dailyFeedIsFresh(j)) finish(j);
       }).catch(() => {}).then(() => {
         pending--;
         if (pending <= 0) finish(null);
