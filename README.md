@@ -4,7 +4,7 @@
 v1.1 起接入 **EQ 智能体（小阮）同款内核**：本地大模型配置 + 多步工具调用 + 长期读书记忆，成为真正会自己查书、翻书、出题、点评的读书智能体。
 
 - 线上页面：https://vcnue66gx9cj.doubao.link/app/app_17mhe8fvus6
-- Android APP（v1.4.3）：`dist/shumai-agent-v1.4.3.apk`，或到 Releases 下载
+- Android APP（v1.4.4）：`dist/shumai-agent-v1.4.4.apk`，或到 Releases 下载
 - 豆包插件（个人）：书脉·读书智能体（name: `shumai-reader`，连接器 `shumai`，工具 `open_shumai`）
 - 开源仓库：https://github.com/wanger1221/shumai-agent
 
@@ -19,6 +19,19 @@ v1.1 起接入 **EQ 智能体（小阮）同款内核**：本地大模型配置 
 - 概念卡：原文定义 → 一句话懂 → 打个比方 → 举个例 → Canvas 动画 / 四步分镜小剧场
 - 自测：选词填空 3 题；阅读路线：按天安排
 - 书架、收藏、全部数据在浏览器 localStorage 本地保存，不上传服务器
+
+### 1.1 每日推荐（抖音 / 番茄小说 / 豆瓣 / 当当）
+
+- 首页搜索框下方新增「每日推荐」卡片，每天自动从公开榜单同步：
+  - **抖音**：读取抖音公开热榜中读书/文化话题；没有合适话题时使用「抖音读书热门池」按日期轮换（条目中明确标注来源，不伪造实时排名）
+  - **番茄小说**：番茄小说阅读榜（男频 + 女频）
+  - **豆瓣**：豆瓣读书 Top250
+  - **当当**：当当图书近 7 日畅销榜
+- 前端从 GitHub 上的 `data/daily-recommendations.json` 拉取（jsDelivr / raw / statically 三路并发，失败用上次缓存或内置示例书单兜底）
+- 已在书库里的书点开直接精读；没有收录的可查看推荐理由，点「让书脉联网找这本书」去检索/导入
+- **手机编辑**：点卡片右上角「编辑」可增删推荐、改书名/作者/来源/推荐理由/链接，保存后本机立即生效；填 GitHub Token 后可「发布到云端」写回仓库，多设备同步，且后续每日更新会保留带 `edited:true` 的条目
+- 仓库新增 `scripts/update_daily_recs.py`（仅用 Python 标准库）与 `.github/workflows/update-daily-recs.yml`，每天北京时间 06:10 自动抓取并提交；也可手动运行脚本或触发 workflow_dispatch
+- 数据仅供发现好书，来自公开榜单/话题，不保证实时性与完整版权页信息
 
 ### 2. 智能体模式（EQ · 小阮同款内核）
 右上角齿轮 或 输入框上方「⚡ 接入大模型」打开**智能体设置**：
@@ -64,7 +77,10 @@ E:\开源软件\书脉智能体
 ├── plugin/                 # 豆包个人插件工程（shumai-reader：mcp.json / plugin.json / SKILL.md / 图标）
 ├── scripts/
 │   ├── publish.ps1         # 发布 H5 到豆包托管（app_17mhe8fvus6）
-│   └── sync-github.ps1     # 提交并同步到 GitHub（每次修改后运行）
+│   ├── sync-github.ps1     # 提交并同步到 GitHub（每次修改后运行）
+│   └── update_daily_recs.py # 每日推荐抓取（番茄/豆瓣/当当/抖音）
+├── data/daily-recommendations.json  # 每日推荐数据（Actions 每天自动更新）
+├── .github/workflows/update-daily-recs.yml # 每日 06:10 自动更新 workflow
 ├── 修改记录.md              # 每次修改都在这里追加一条
 ├── README.md
 └── .gitignore
