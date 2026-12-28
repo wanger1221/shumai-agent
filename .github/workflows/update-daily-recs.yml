@@ -30,3 +30,8 @@ jobs:
             git commit -m "chore: update daily recommendations $(date -u +%Y-%m-%d)"
             git push
           fi
+      - name: Purge jsDelivr cache
+        run: |
+          sleep 5
+          curl -sS "https://purge.jsdelivr.net/gh/wanger1221/shumai-agent@main/data/daily-recommendations.json" || true
+          curl -sS "https://purge.jsdelivr.net/gh/wanger1221/shumai-agent@main/src/index.html" || true

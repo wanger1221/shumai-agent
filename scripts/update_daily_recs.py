@@ -250,7 +250,7 @@ def fetch_dangdang(limit: int = 12):
     m = re.search(r'<ul class="bang_list clearfix[^"]*">(.*?)</ul>', html_text, re.S)
     if not m:
         return []
-    skip_re = re.compile(r"教材|教辅|试卷|真题|字帖|绘本|儿童|小学生|幼儿园|中考|高考|四级|六级|注会|公考|刷题|同步练习")
+    skip_re = re.compile(r"教材|教辅|试卷|真题|字帖|绘本|儿童|小学生|幼儿园|中考|高考|四级|六级|注会|公考|刷题|同步练习|年级|上册|下册|课外阅读|名著书目|全本|无删减|原著|青少年|学生版|十日终焉|重生|穿越|网游")
     items = []
     for block in re.findall(r"<li>(.*?)</li>", m.group(1), re.S):
         if len(items) >= limit:
@@ -267,7 +267,11 @@ def fetch_dangdang(limit: int = 12):
             short = re.sub(r"[（(][^）)]*[）)]", "", title).strip()
             if len(short) >= 2:
                 title = short
-        title = re.sub(r"\s*(精装|平装|套装|全\d+册|典藏版|纪念版).*$", "", title).strip()
+        title = re.sub(r"^(毛不易推荐书单|人民日报推荐书单|董宇辉推荐书单|[^\s]{1,6}推荐书单)\s*", "", title).strip()
+        title = re.sub(r"\s*(精装|平装|套装|全\d+册|典藏版|纪念版|毛不易推荐书单|.+推荐书单).*$", "", title).strip()
+        title = re.sub(r"\s+.*(推荐|书单|获奖|作品全集|茅盾文学奖).*$", "", title).strip()
+        if len(title) < 2:
+            continue
         if len(title) > 34:
             title = title[:34] + "…"
         rank_m = re.search(r'<div class="list_num[^"]*">\s*([\d.]+)', block)
