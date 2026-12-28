@@ -5147,6 +5147,7 @@ const DAILY_FALLBACK = {
 };
 let DAILY_STATE = { feed: null, source: 'all', loading: false, err: '' };
 let DAILY_DRAFT = null;
+let DAILY_EDIT_FILTER = 'all';
 
 function dailyNorm(s){ return String(s || '').replace(/[\s《》〈〉“”"'‘’·:：!！?？,，.。()（）\[\]【】\-—_]/g, '').toLowerCase(); }
 function dailyTodayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -5189,6 +5190,21 @@ function dailyFetchJson(url, ms){
       .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(j => { clearTimeout(id); resolve(j); })
       .catch(e => { clearTimeout(id); reject(e); });
+  });
+}
+function dailyFetchFirst(){
+  return new Promise(resolve => {
+    let pending = DAILY_FEED_URLS.length, done = false;
+    const finish = v => { if (!done){ done = true; resolve(v); } };
+    const timer = setTimeout(() => finish(null), 6500);
+    DAILY_FEED_URLS.forEach(url => {
+      dailyFetchJson(url, 6000).then(j => {
+        if (j && Array.isArray(j.sources) && j.sources.length) finish(j);
+      }).catch(() => {}).then(() => {
+        pending--;
+        if (pending <= 0) finish(null);
+      });
+    });
   });
 }
 function dailyMergeEdited(remote, local){
@@ -5235,12 +5251,7 @@ async function loadDailyRecs(force){
   DAILY_STATE.err = '';
   renderDailySection();
   let remote = null;
-  try {
-    const results = await Promise.all(DAILY_FEED_URLS.map(url =>
-      dailyFetchJson(url, 6000).then(j => (j && Array.isArray(j.sources) && j.sources.length) ? j : null).catch(() => null)
-    ));
-    remote = results.find(Boolean) || null;
-  } catch (e) {}
+  try { remote = await dailyFetchFirst(); } catch (e) {}
   DAILY_STATE.loading = false;
   if (remote){
     remote = dailyNormalizeFeed(remote);
@@ -5367,6 +5378,7 @@ function dailyFlattenFeed(feed){
 function openDailyEditSheet(){
   const feed = dailyCurrentFeed();
   DAILY_DRAFT = { items: dailyFlattenFeed(feed), notes: feed.notes || '', date: feed.date || dailyTodayStr() };
+  DAILY_EDIT_FILTER = (DAILY_STATE.source && DAILY_STATE.source !== 'all') ? DAILY_STATE.source : 'all';
   const cfg = dailyReadGhCfg();
   openSheet(`
     <div class="sheet-head"><div class="sheet-title">编辑今日推荐</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
@@ -5396,17 +5408,24 @@ function openDailyEditSheet(){
 function renderDailyEditRows(){
   const box = $('#deRows');
   if (!box || !DAILY_DRAFT) return;
-  if (!DAILY_DRAFT.items.length){
-    box.innerHTML = '<div class="daily-empty">还没有推荐条目，点下面「新增一条推荐」开始。</div>';
-    return;
-  }
+  const filter = DAILY_EDIT_FILTER || 'all';
+  const counts = {};
+  DAILY_DRAFT.items.forEach(it => { counts[it.source || 'douyin'] = (counts[it.source || 'douyin'] || 0) + 1; });
+  const extraIds = Object.keys(counts).filter(id => !DAILY_SOURCE_META.some(m => m.id === id));
+  const tabsHtml = `<div class="daily-tabs" style="margin:0 0 9px">
+    <button type="button" class="daily-tab ${filter === 'all' ? 'on' : ''}" data-act="daily-edit-filter" data-src="all">全部 ${DAILY_DRAFT.items.length}</button>
+    ${DAILY_SOURCE_META.map(m => `<button type="button" class="daily-tab ${filter === m.id ? 'on' : ''}" data-act="daily-edit-filter" data-src="${m.id}">${esc(m.name)} ${counts[m.id] || 0}</button>`).join('')}
+    ${extraIds.map(id => `<button type="button" class="daily-tab ${filter === id ? 'on' : ''}" data-act="daily-edit-filter" data-src="${esc(id)}">${esc(dailySourceName(id))} ${counts[id] || 0}</button>`).join('')}
+  </div>`;
   const srcIds = DAILY_SOURCE_META.map(x => x.id);
-  box.innerHTML = DAILY_DRAFT.items.map((it, i) => {
+  const rows = [];
+  DAILY_DRAFT.items.forEach((it, i) => {
     const sid = it.source || 'douyin';
+    if (filter !== 'all' && sid !== filter) return;
     const opts = DAILY_SOURCE_META.map(m => `<option value="${m.id}" ${m.id === sid ? 'selected' : ''}>${m.name}</option>`).join('') +
       (srcIds.indexOf(sid) < 0 ? `<option value="${esc(sid)}" selected>${esc(it.sourceName || sid)}</option>` : '');
-    return `<div class="de-row" data-i="${i}">
-      <div class="de-top"><span class="de-num">${i + 1}</span>
+    rows.push(`<div class="de-row" data-i="${i}">
+      <div class="de-top"><span class="de-num">${rows.length + 1}</span>
         <select class="de-src" data-f="source" aria-label="来源">${opts}</select>
         <button class="de-del" type="button" data-act="daily-edit-del">删除</button>
       </div>
@@ -5414,8 +5433,9 @@ function renderDailyEditRows(){
       <input class="de-input" data-f="author" placeholder="作者（可选）" value="${esc(it.author || '')}">
       <input class="de-input" data-f="reason" placeholder="推荐理由 / 榜单名次（可选）" value="${esc(it.reason || '')}">
       <input class="de-input" data-f="url" placeholder="来源链接 https://…（可选）" value="${esc(it.url || '')}" autocapitalize="off" spellcheck="false">
-    </div>`;
-  }).join('');
+    </div>`);
+  });
+  box.innerHTML = tabsHtml + (rows.length ? rows.join('') : `<div class="daily-empty">${filter === 'all' ? '还没有推荐条目，点下面「新增一条推荐」开始。' : '这个来源还没有条目，可以点「新增一条推荐」添加，或切回「全部」。'}</div>`);
 }
 function dailyDraftToFeed(){
   const grouped = {};
@@ -6991,14 +7011,20 @@ document.addEventListener('click', e => {
     const sc = $('#homeScroll'); if (sc) sc.scrollTop = 0;
     if (t) runSearch(t);
   }
+  else if (act === 'daily-edit-filter'){
+    DAILY_EDIT_FILTER = el.dataset.src || 'all';
+    renderDailyEditRows();
+    const box = $('#deRows'); if (box) box.scrollIntoView({ block: 'start' });
+  }
   else if (act === 'daily-edit-add'){
     if (!DAILY_DRAFT) openDailyEditSheet();
     if (DAILY_DRAFT){
-      const sid = (DAILY_STATE.source && DAILY_STATE.source !== 'all') ? DAILY_STATE.source : 'douyin';
+      const sid = (DAILY_EDIT_FILTER && DAILY_EDIT_FILTER !== 'all') ? DAILY_EDIT_FILTER : ((DAILY_STATE.source && DAILY_STATE.source !== 'all') ? DAILY_STATE.source : 'douyin');
       DAILY_DRAFT.items.push({ id: 'user-' + Date.now().toString(36), title: '', author: '', source: sid, sourceName: dailySourceName(sid), category: '我的推荐', reason: '', desc: '', url: '', edited: true });
       renderDailyEditRows();
       const rows = $$('.de-row'); const last = rows[rows.length - 1];
       if (last){ try { last.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} const ti = last.querySelector('input[data-f="title"]'); if (ti) setTimeout(() => ti.focus(), 260); }
+      else { toast('已新增到「' + dailySourceName(sid) + '」'); }
     }
   }
   else if (act === 'daily-edit-del'){

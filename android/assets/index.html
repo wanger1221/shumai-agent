@@ -59,6 +59,51 @@ button{cursor:pointer}
 .import-txt b{font-family:var(--serif);font-size:17px;font-weight:800;color:var(--ink);letter-spacing:.02em}
 .import-txt i{font-style:normal;font-size:12px;color:var(--ink-3)}
 .import-arrow{font-size:24px;color:var(--gold);font-family:var(--serif);line-height:1;padding-right:2px}
+.daily-card{margin-top:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);padding:14px 13px 11px;box-shadow:0 8px 22px rgba(70,52,25,.06)}
+.daily-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.daily-head-txt{display:flex;align-items:center;gap:8px;min-width:0}
+.daily-fire{width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#E07A52,#B4452C);color:#FFF6E8;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:15px;flex:none;box-shadow:0 5px 12px rgba(180,69,44,.25)}
+.daily-title b{display:block;font-family:var(--serif);font-size:16px;font-weight:800;color:var(--ink);line-height:1.35}
+.daily-title i{display:block;font-style:normal;font-size:10.5px;color:var(--ink-3);margin-top:2px;line-height:1.45}
+.daily-actions{display:flex;gap:5px;flex:none;padding-top:1px}
+.daily-btn{border:1px solid var(--line);background:#FFFDF7;border-radius:99px;padding:5px 10px;font-size:11.5px;color:var(--ink-2);cursor:pointer;line-height:1.3;white-space:nowrap}
+.daily-btn:active{transform:scale(.95);background:var(--green-soft)}
+.daily-btn.on{background:var(--green);border-color:var(--green);color:#F4EFE2}
+.daily-tabs{display:flex;gap:6px;overflow-x:auto;margin:11px 0 2px;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.daily-tabs::-webkit-scrollbar{display:none}
+.daily-tab{flex:none;border:0;border-radius:99px;background:var(--green-soft);color:var(--green);font-size:12px;padding:6px 11px;font-weight:600;cursor:pointer;line-height:1.3}
+.daily-tab.on{background:var(--green);color:#F4EFE2}
+.daily-list{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.daily-item{display:flex;align-items:flex-start;gap:9px;text-align:left;width:100%;background:#FFFDF8;border:1px solid var(--line);border-radius:14px;padding:9px 10px;cursor:pointer;transition:transform .15s,background .15s}
+.daily-item:active{transform:scale(.988);background:var(--paper)}
+.daily-rank{flex:none;width:21px;height:21px;border-radius:7px;background:var(--paper-2,#F1E9D6);color:var(--ink-2);font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+.daily-item:nth-child(-n+3) .daily-rank{background:linear-gradient(145deg,#E6C173,#B5872E);color:#fff}
+.daily-main{flex:1;min-width:0}
+.daily-main b{display:block;font-family:var(--serif);font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.45;word-break:break-word}
+.daily-main i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.55;word-break:break-word}
+.daily-main em{display:block;font-style:normal;font-size:11.5px;color:var(--green);margin-top:4px;line-height:1.55;word-break:break-word}
+.daily-badge{display:inline-block;font-size:10px;font-style:normal;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--gold-soft);color:#87621F;margin-left:5px;vertical-align:1px;white-space:nowrap}
+.daily-go{flex:none;color:var(--ink-3);font-size:17px;align-self:center;line-height:1}
+.daily-empty{padding:16px 8px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+.daily-foot{font-size:10.5px;color:var(--ink-3);line-height:1.65;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.daily-status{display:inline-flex;align-items:center;gap:4px}
+.daily-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.de-row{background:#FFFDF8;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px}
+.de-top{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.de-src{flex:none;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:12px;padding:6px 6px;max-width:108px}
+.de-num{font-size:11px;color:var(--ink-3);flex:none;min-width:20px}
+.de-del{margin-left:auto;border:1px solid #E6C4BC;background:#FFF4F1;color:#A44A36;border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer;flex:none}
+.de-input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#FFFDF8;color:var(--ink);font-size:13px;padding:8px 9px;margin-bottom:6px;font-family:inherit;line-height:1.45}
+.de-input:focus{outline:none;border-color:var(--green);background:#fff}
+.de-input::placeholder{color:#B4A78E}
+.de-add{width:100%;border:1.5px dashed #C9B78F;background:transparent;border-radius:12px;color:var(--green);font-size:13px;font-weight:700;padding:10px;cursor:pointer;margin:2px 0 10px}
+.de-save-row{display:flex;gap:8px;margin-top:8px}
+.de-save-row .btn-soft{flex:1;margin-top:0}
+.de-hint{font-size:11.5px;color:var(--ink-3);line-height:1.65;margin:6px 0 8px}
+.de-cloud{border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--paper);margin-top:10px}
+.de-cloud summary{font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.de-msg{font-size:11.5px;line-height:1.6;margin-top:6px;color:var(--green)}
+.de-msg.err{color:#A44A36}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 12px}
 .sec-head span{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--ink-2)}
 .sec-head span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:1px}
@@ -479,6 +524,22 @@ button{cursor:pointer}
         <span class="import-arrow">›</span>
       </button>
 
+      <div class="daily-card" id="dailyCard">
+        <div class="daily-head">
+          <div class="daily-head-txt">
+            <span class="daily-fire">荐</span>
+            <div class="daily-title"><b>每日推荐</b><i id="dailyDate">每天自动同步 · 正在加载…</i></div>
+          </div>
+          <div class="daily-actions">
+            <button type="button" class="daily-btn" id="dailyRefreshBtn" data-act="refresh-daily">刷新</button>
+            <button type="button" class="daily-btn" id="dailyEditBtn" data-act="edit-daily">编辑</button>
+          </div>
+        </div>
+        <div class="daily-tabs" id="dailyTabs"></div>
+        <div class="daily-list" id="dailyList"><div class="daily-empty">正在拉取今天的推荐书单…</div></div>
+        <div class="daily-foot" id="dailyFoot">数据来自公开榜单与话题，每天自动更新；点「编辑」可在手机上增删条目并发布。</div>
+      </div>
+
       <div class="sec-head"><span>示例书 · 先体验</span><i>点开即读</i></div>
       <div id="demoList" class="demo-list"></div>
 
@@ -558,7 +619,7 @@ button{cursor:pointer}
       id: reqId,
       method: 'ui/initialize',
       params: {
-        appInfo: { name: '书脉·读书智能体', version: '1.4.3' },
+        appInfo: { name: '书脉·读书智能体', version: '1.4.4' },
         appCapabilities: { availableDisplayModes: ['fullscreen'] },
         protocolVersion: '2026-01-26'
       }
@@ -5038,6 +5099,434 @@ function renderSearchHot(){
   const ct = $('#libCountTxt');
   if (ct) ct.textContent = String(BOOK_LIB.length);
 }
+/* ============================================================
+   每日推荐（抖音 / 番茄小说 / 豆瓣 / 当当）+ 手机编辑
+   ============================================================ */
+const DAILY_FEED_URLS = [
+  'https://cdn.jsdelivr.net/gh/wanger1221/shumai-agent@main/data/daily-recommendations.json',
+  'https://raw.githubusercontent.com/wanger1221/shumai-agent/main/data/daily-recommendations.json',
+  'https://cdn.statically.io/gh/wanger1221/shumai-agent/main/data/daily-recommendations.json'
+];
+const DAILY_SOURCE_META = [
+  { id: 'douyin', name: '抖音' },
+  { id: 'fanqie', name: '番茄小说' },
+  { id: 'douban', name: '豆瓣' },
+  { id: 'dangdang', name: '当当' }
+];
+const DAILY_KEYS = { cache: 'shumai_daily_cache_v1', local: 'shumai_daily_local_v1', gh: 'shumai_daily_gh_v1' };
+const DAILY_FALLBACK = {
+  date: '',
+  updatedAt: '',
+  notes: '内置示例书单：联网后会自动同步每日最新榜单；点「刷新」可重新拉取。',
+  sources: [
+    { id: 'douyin', name: '抖音', sub: '抖音读书热门 · 每日轮换', items: [
+      { id: 'fb-dy-1', title: '小巷人家', author: '大米', reason: '抖音读书热门池 · 年代生活与家庭群像', desc: '影视化带动原著热销。', url: 'https://www.douyin.com/search/' + encodeURIComponent('小巷人家 书') },
+      { id: 'fb-dy-2', title: '我的母亲做保洁', author: '张小满', reason: '抖音读书热门池 · 素人写作与母亲叙事', desc: '2025—2026 年话题度很高的非虚构作品。', url: 'https://www.douyin.com/search/' + encodeURIComponent('我的母亲做保洁 书') },
+      { id: 'fb-dy-3', title: '活着', author: '余华', reason: '短视频读书区常青树 · 普通人的苦难与韧性', desc: '经久不衰的当代文学经典。', url: 'https://www.douyin.com/search/' + encodeURIComponent('活着 余华') },
+      { id: 'fb-dy-4', title: '认知觉醒', author: '周岭', reason: '个人成长与元认知 · 读书博主常讲', desc: '从大脑机制出发讲自我提升。', url: 'https://www.douyin.com/search/' + encodeURIComponent('认知觉醒 书') }
+    ]},
+    { id: 'fanqie', name: '番茄小说', sub: '番茄小说阅读榜', items: [
+      { id: 'fb-fq-1', title: '骇夜：我在恐怖游戏里暴富', author: '阿一不是阿二', reason: '番茄小说男频阅读榜 · 悬疑脑洞', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('骇夜：我在恐怖游戏里暴富') },
+      { id: 'fb-fq-2', title: '神通者', author: '天蚕土豆', reason: '番茄小说男频阅读榜 · 传统玄幻', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('神通者') },
+      { id: 'fb-fq-3', title: '十日终焉', author: '杀虫队队员', reason: '番茄小说悬疑脑洞高分作品', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('十日终焉') },
+      { id: 'fb-fq-4', title: '我在精神病院学斩神', author: '三九音域', reason: '番茄小说都市高武热门', desc: '', url: 'https://fanqienovel.com/search/' + encodeURIComponent('我在精神病院学斩神') }
+    ]},
+    { id: 'douban', name: '豆瓣', sub: '豆瓣读书 Top250', items: [
+      { id: 'fb-db-1', title: '红楼梦', author: '(清)曹雪芹', reason: '豆瓣读书 Top250 · 评分 9.7', desc: '', url: 'https://book.douban.com/top250' },
+      { id: 'fb-db-2', title: '活着', author: '余华', reason: '豆瓣读书 Top250 · 评分 9.4', desc: '', url: 'https://book.douban.com/top250' },
+      { id: 'fb-db-3', title: '哈利·波特', author: '[英] J·K·罗琳', reason: '豆瓣读书 Top250 · 评分 9.7', desc: '', url: 'https://book.douban.com/top250' },
+      { id: 'fb-db-4', title: '1984', author: '[英] 乔治·奥威尔', reason: '豆瓣读书 Top250 · 评分 9.4', desc: '', url: 'https://book.douban.com/top250' }
+    ]},
+    { id: 'dangdang', name: '当当', sub: '当当近7日畅销榜', items: [
+      { id: 'fb-dd-1', title: '十二岁的旅程', author: '(美)赖清河', reason: '当当图书近7日畅销榜', desc: '', url: 'https://www.dangdang.com' },
+      { id: 'fb-dd-2', title: '北京法源寺', author: '李敖', reason: '当当图书近7日畅销榜', desc: '', url: 'https://www.dangdang.com' },
+      { id: 'fb-dd-3', title: '乡土中国', author: '费孝通', reason: '常销社科经典', desc: '', url: 'https://www.dangdang.com' },
+      { id: 'fb-dd-4', title: '活着', author: '余华', reason: '常销文学经典', desc: '', url: 'https://www.dangdang.com' }
+    ]}
+  ]
+};
+let DAILY_STATE = { feed: null, source: 'all', loading: false, err: '' };
+let DAILY_DRAFT = null;
+let DAILY_EDIT_FILTER = 'all';
+
+function dailyNorm(s){ return String(s || '').replace(/[\s《》〈〉“”"'‘’·:：!！?？,，.。()（）\[\]【】\-—_]/g, '').toLowerCase(); }
+function dailyTodayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dailyReadJSON(key){ try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+function dailyWriteJSON(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function dailySafeUrl(u){ u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+function dailySourceName(id){
+  const m = DAILY_SOURCE_META.find(x => x.id === id);
+  if (m) return m.name;
+  const feed = DAILY_STATE.feed;
+  const s = feed && (feed.sources || []).find(x => x.id === id);
+  return s ? (s.name || id) : id;
+}
+function dailyNormalizeFeed(feed){
+  if (!feed || !Array.isArray(feed.sources)) return null;
+  feed.sources.forEach((s, si) => {
+    if (!s.id) s.id = 'src' + si;
+    if (!s.name) s.name = dailySourceName(s.id);
+    s.items = (s.items || []).filter(it => it && String(it.title || '').trim()).map((it, ii) => {
+      if (!it.id) it.id = s.id + '-' + ii + '-' + dailyNorm(it.title).slice(0, 12);
+      it.title = String(it.title).trim();
+      if (!it.source) it.source = s.id;
+      if (!it.sourceName) it.sourceName = s.name;
+      return it;
+    });
+  });
+  return feed;
+}
+function dailyFallbackFeed(){ return JSON.parse(JSON.stringify(DAILY_FALLBACK)); }
+function dailyCurrentFeed(){
+  if (DAILY_STATE.feed) return DAILY_STATE.feed;
+  DAILY_STATE.feed = dailyReadJSON(DAILY_KEYS.local) || dailyReadJSON(DAILY_KEYS.cache) || dailyFallbackFeed();
+  return DAILY_STATE.feed;
+}
+function dailyFetchJson(url, ms){
+  return new Promise((resolve, reject) => {
+    const c = new AbortController();
+    const id = setTimeout(() => c.abort(), ms || 7000);
+    fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now(), { signal: c.signal, cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(j => { clearTimeout(id); resolve(j); })
+      .catch(e => { clearTimeout(id); reject(e); });
+  });
+}
+function dailyFetchFirst(){
+  return new Promise(resolve => {
+    let pending = DAILY_FEED_URLS.length, done = false;
+    const finish = v => { if (!done){ done = true; resolve(v); } };
+    const timer = setTimeout(() => finish(null), 6500);
+    DAILY_FEED_URLS.forEach(url => {
+      dailyFetchJson(url, 6000).then(j => {
+        if (j && Array.isArray(j.sources) && j.sources.length) finish(j);
+      }).catch(() => {}).then(() => {
+        pending--;
+        if (pending <= 0) finish(null);
+      });
+    });
+  });
+}
+function dailyMergeEdited(remote, local){
+  const out = JSON.parse(JSON.stringify(remote));
+  const editedBySrc = {};
+  (local.sources || []).forEach(s => {
+    (s.items || []).forEach(it => {
+      if (!it || !it.edited) return;
+      const sid = it.source || s.id || 'douyin';
+      (editedBySrc[sid] = editedBySrc[sid] || []).push(it);
+    });
+  });
+  Object.keys(editedBySrc).forEach(sid => {
+    let s = out.sources.find(x => x.id === sid);
+    if (!s){ s = { id: sid, name: dailySourceName(sid), sub: '手机编辑 / 已同步', items: [] }; out.sources.push(s); }
+    const have = new Set((s.items || []).map(x => dailyNorm(x.title)));
+    const merged = [];
+    editedBySrc[sid].forEach(it => {
+      const k = dailyNorm(it.title);
+      if (!k || have.has(k)) return;
+      have.add(k);
+      merged.push(Object.assign({}, it, { source: sid, sourceName: s.name || sid, edited: true }));
+    });
+    s.items = merged.concat(s.items || []).slice(0, 26);
+  });
+  out.date = remote.date || local.date;
+  out.updatedAt = remote.updatedAt || out.updatedAt;
+  out.notes = remote.notes || out.notes;
+  return dailyNormalizeFeed(out);
+}
+async function loadDailyRecs(force){
+  if (DAILY_STATE.loading) return;
+  const cache = dailyReadJSON(DAILY_KEYS.cache);
+  const local = dailyReadJSON(DAILY_KEYS.local);
+  if (!DAILY_STATE.feed) DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache) || dailyFallbackFeed();
+  const today = dailyTodayStr();
+  if (!force && cache && cache.date === today){
+    DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache);
+    DAILY_STATE.err = '';
+    renderDailySection();
+    return;
+  }
+  DAILY_STATE.loading = true;
+  DAILY_STATE.err = '';
+  renderDailySection();
+  let remote = null;
+  try { remote = await dailyFetchFirst(); } catch (e) {}
+  DAILY_STATE.loading = false;
+  if (remote){
+    remote = dailyNormalizeFeed(remote);
+    if (!remote.date) remote.date = today;
+    dailyWriteJSON(DAILY_KEYS.cache, remote);
+    let merged = remote;
+    if (local){
+      const localN = dailyNormalizeFeed(local);
+      if (localN.date === remote.date) merged = localN;
+      else { merged = dailyMergeEdited(remote, localN); dailyWriteJSON(DAILY_KEYS.local, merged); }
+    }
+    DAILY_STATE.feed = merged;
+  } else {
+    DAILY_STATE.feed = dailyNormalizeFeed(local) || dailyNormalizeFeed(cache) || dailyFallbackFeed();
+    DAILY_STATE.err = '网络暂时不可用，当前展示' + ((local || cache) ? '上次缓存的推荐' : '内置示例书单');
+  }
+  renderDailySection();
+}
+function renderDailySection(){
+  const listEl = $('#dailyList'), tabsEl = $('#dailyTabs'), dateEl = $('#dailyDate'), footEl = $('#dailyFoot');
+  if (!listEl || !tabsEl) return;
+  const feed = dailyCurrentFeed();
+  const sources = feed.sources || [];
+  if (dateEl){
+    const date = feed.date || '';
+    dateEl.textContent = DAILY_STATE.loading ? '每天自动同步 · 正在同步…' : (date ? ('每天自动同步 · ' + date + ' 更新') : '每天自动同步 · 内置示例书单');
+  }
+  if (tabsEl){
+    const allCount = sources.reduce((n, s) => n + (s.items || []).length, 0);
+    tabsEl.innerHTML = `<button type="button" class="daily-tab ${DAILY_STATE.source === 'all' ? 'on' : ''}" data-act="daily-tab" data-src="all">全部精选</button>` +
+      sources.map(s => `<button type="button" class="daily-tab ${DAILY_STATE.source === s.id ? 'on' : ''}" data-act="daily-tab" data-src="${esc(s.id)}">${esc(s.name)}${(s.items || []).length ? ' ' + s.items.length : ''}</button>`).join('');
+  }
+  let rows = [];
+  if (DAILY_STATE.source === 'all'){
+    sources.forEach(s => { (s.items || []).slice(0, 3).forEach(it => rows.push({ s, it })); });
+    if (!rows.length) rows = [];
+  } else {
+    const s = sources.find(x => x.id === DAILY_STATE.source);
+    if (s) rows = (s.items || []).map(it => ({ s, it }));
+  }
+  if (!rows.length){
+    listEl.innerHTML = `<div class="daily-empty">${DAILY_STATE.loading ? '正在拉取今天的推荐书单…' : '这个来源今天还没有推荐，点「刷新」重试，或点「编辑」手动添加一条。'}</div>`;
+  } else {
+    listEl.innerHTML = rows.map(({ s, it }, i) => {
+      const author = String(it.author || '').trim();
+      const reason = String(it.reason || '').trim();
+      const desc = String(it.desc || '').trim();
+      const showDesc = DAILY_STATE.source !== 'all' && desc && desc !== reason;
+      const metaLine = [author, reason].filter(Boolean).join(' · ');
+      return `<button type="button" class="daily-item" data-act="daily-open" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">
+        <span class="daily-rank">${i + 1}</span>
+        <span class="daily-main">
+          <b>《${esc(it.title)}》${it.edited ? '<span class="daily-badge">已编辑</span>' : ''}</b>
+          ${metaLine ? `<i>${esc(metaLine)}</i>` : ''}
+          ${showDesc ? `<em>${esc(desc.slice(0, 120))}</em>` : ''}
+        </span>
+        <span class="daily-go">›</span>
+      </button>`;
+    }).join('');
+  }
+  if (footEl){
+    const editedCount = sources.reduce((n, s) => n + (s.items || []).filter(x => x.edited).length, 0);
+    const note = (DAILY_STATE.err ? DAILY_STATE.err + '。' : '') +
+      '来源：抖音读书热门 / 番茄小说阅读榜 / 豆瓣 Top250 / 当当畅销榜 · 点一本可直接精读或联网检索，点「编辑」可增删改' +
+      (editedCount ? ('（已编辑 ' + editedCount + ' 条）') : '') + '。';
+    footEl.textContent = note;
+  }
+  const editBtn = $('#dailyEditBtn');
+  if (editBtn) editBtn.disabled = false;
+  const refreshBtn = $('#dailyRefreshBtn');
+  if (refreshBtn) refreshBtn.textContent = DAILY_STATE.loading ? '同步中…' : '刷新';
+}
+function dailyFindItem(srcId, id){
+  const feed = dailyCurrentFeed();
+  const s = (feed.sources || []).find(x => x.id === srcId);
+  if (!s) return null;
+  return (s.items || []).find(x => String(x.id || '') === String(id)) || null;
+}
+function dailyMatchBook(it){
+  const hits = libMatch(it.title || '');
+  if (hits.length) return { type: 'lib', L: hits[0] };
+  const k = dailyNorm(it.title);
+  const mine = (S.books || []).find(b => dailyNorm(b.title) === k);
+  if (mine) return { type: 'book', b: mine };
+  return null;
+}
+function dailyOpenItem(srcId, id){
+  const it = dailyFindItem(srcId, id);
+  if (!it) return;
+  const hit = dailyMatchBook(it);
+  if (hit){
+    if (hit.type === 'lib') openLibBook(hit.L);
+    else openBook(hit.b);
+    return;
+  }
+  const s = (dailyCurrentFeed().sources || []).find(x => x.id === srcId) || { id: srcId, name: dailySourceName(srcId) };
+  const url = dailySafeUrl(it.url);
+  openSheet(`
+    <div class="sheet-head"><div class="sheet-title">今日推荐 · ${esc(s.name)}</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
+    <div class="sheet-body">
+      <div class="sec-label">${esc(it.category || s.sub || '推荐书目')}</div>
+      <h3 style="font-family:var(--serif);font-size:21px;color:var(--ink);margin:4px 0 6px;line-height:1.4">《${esc(it.title)}》</h3>
+      ${it.author ? `<p style="font-size:13px;color:var(--ink-2);margin:0 0 8px">${esc(it.author)}</p>` : ''}
+      ${it.reason ? `<div class="quote-item" style="margin-top:0">${esc(it.reason)}</div>` : ''}
+      ${it.desc ? `<p style="font-size:13px;line-height:1.8;color:var(--ink-2);margin:10px 0 0">${esc(it.desc)}</p>` : ''}
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
+        <button class="btn-soft" type="button" data-act="daily-read" data-title="${esc(it.title)}">让书脉联网找这本书</button>
+        ${url ? `<a class="btn-soft ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:block">去${esc(s.name)}看看</a>` : ''}
+      </div>
+      <p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:12px 2px 0">书脉会先查内置书库和联网简介；如果暂时没有这本书，可以上传它的 PDF / 扫描件 / DOC，书脉读完给你完整脉络。</p>
+      <div style="height:10px"></div>
+    </div>`, { cls: 'mid' });
+}
+
+/* ---- 手机编辑每日推荐 ---- */
+function dailyReadGhCfg(){ return dailyReadJSON(DAILY_KEYS.gh) || {}; }
+function dailyFlattenFeed(feed){
+  const items = [];
+  (feed.sources || []).forEach(s => {
+    (s.items || []).forEach(it => items.push(Object.assign({}, it, { source: s.id, sourceName: s.name })));
+  });
+  return items;
+}
+function openDailyEditSheet(){
+  const feed = dailyCurrentFeed();
+  DAILY_DRAFT = { items: dailyFlattenFeed(feed), notes: feed.notes || '', date: feed.date || dailyTodayStr() };
+  DAILY_EDIT_FILTER = (DAILY_STATE.source && DAILY_STATE.source !== 'all') ? DAILY_STATE.source : 'all';
+  const cfg = dailyReadGhCfg();
+  openSheet(`
+    <div class="sheet-head"><div class="sheet-title">编辑今日推荐</div><button class="icon-btn" data-act="close-sheet" aria-label="关闭">${ICON.close}</button></div>
+    <div class="sheet-body">
+      <div class="rd-hint">在手机上直接改推荐：可改书名、作者、来源、推荐理由和链接，也可新增、删除。点「保存到本机」马上生效；填 GitHub Token 后点「发布到云端」，其他设备刷新即可看到，每日自动更新也会保留你编辑的条目。</div>
+      <div id="deRows"></div>
+      <button class="de-add" type="button" data-act="daily-edit-add">＋ 新增一条推荐</button>
+      <div class="de-save-row">
+        <button class="btn-soft" type="button" data-act="daily-edit-save">保存到本机</button>
+        <button class="btn-soft ghost" type="button" data-act="daily-edit-reset">恢复每日自动同步</button>
+      </div>
+      <div class="de-cloud">
+        <details ${cfg.token ? 'open' : ''}>
+          <summary>发布到 GitHub（可选 · 多设备同步）</summary>
+          <div class="de-hint">需要一个对 <b>${esc(cfg.repo || 'wanger1221/shumai-agent')}</b> 有 Contents 读写权限的 GitHub Token。Token 只保存在本机，不会写进书单数据。</div>
+          <input id="deGhToken" class="de-input" type="password" placeholder="${cfg.token ? '已保存（留空沿用）' : 'GitHub Token（github_pat_…）'}" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input id="deGhRepo" class="de-input" placeholder="仓库 owner/repo" value="${esc(cfg.repo || 'wanger1221/shumai-agent')}" autocapitalize="off" spellcheck="false">
+          <input id="deGhBranch" class="de-input" placeholder="分支" value="${esc(cfg.branch || 'main')}" autocapitalize="off" spellcheck="false">
+          <button class="btn-soft" id="dePublishBtn" type="button" data-act="daily-edit-publish" style="width:100%">发布到云端（GitHub）</button>
+          <div class="de-msg" id="deMsg"></div>
+        </details>
+      </div>
+      <div style="height:12px"></div>
+    </div>`, { cls: 'tall' });
+  renderDailyEditRows();
+}
+function renderDailyEditRows(){
+  const box = $('#deRows');
+  if (!box || !DAILY_DRAFT) return;
+  const filter = DAILY_EDIT_FILTER || 'all';
+  const counts = {};
+  DAILY_DRAFT.items.forEach(it => { counts[it.source || 'douyin'] = (counts[it.source || 'douyin'] || 0) + 1; });
+  const extraIds = Object.keys(counts).filter(id => !DAILY_SOURCE_META.some(m => m.id === id));
+  const tabsHtml = `<div class="daily-tabs" style="margin:0 0 9px">
+    <button type="button" class="daily-tab ${filter === 'all' ? 'on' : ''}" data-act="daily-edit-filter" data-src="all">全部 ${DAILY_DRAFT.items.length}</button>
+    ${DAILY_SOURCE_META.map(m => `<button type="button" class="daily-tab ${filter === m.id ? 'on' : ''}" data-act="daily-edit-filter" data-src="${m.id}">${esc(m.name)} ${counts[m.id] || 0}</button>`).join('')}
+    ${extraIds.map(id => `<button type="button" class="daily-tab ${filter === id ? 'on' : ''}" data-act="daily-edit-filter" data-src="${esc(id)}">${esc(dailySourceName(id))} ${counts[id] || 0}</button>`).join('')}
+  </div>`;
+  const srcIds = DAILY_SOURCE_META.map(x => x.id);
+  const rows = [];
+  DAILY_DRAFT.items.forEach((it, i) => {
+    const sid = it.source || 'douyin';
+    if (filter !== 'all' && sid !== filter) return;
+    const opts = DAILY_SOURCE_META.map(m => `<option value="${m.id}" ${m.id === sid ? 'selected' : ''}>${m.name}</option>`).join('') +
+      (srcIds.indexOf(sid) < 0 ? `<option value="${esc(sid)}" selected>${esc(it.sourceName || sid)}</option>` : '');
+    rows.push(`<div class="de-row" data-i="${i}">
+      <div class="de-top"><span class="de-num">${rows.length + 1}</span>
+        <select class="de-src" data-f="source" aria-label="来源">${opts}</select>
+        <button class="de-del" type="button" data-act="daily-edit-del">删除</button>
+      </div>
+      <input class="de-input" data-f="title" placeholder="书名 / 话题（必填）" value="${esc(it.title || '')}">
+      <input class="de-input" data-f="author" placeholder="作者（可选）" value="${esc(it.author || '')}">
+      <input class="de-input" data-f="reason" placeholder="推荐理由 / 榜单名次（可选）" value="${esc(it.reason || '')}">
+      <input class="de-input" data-f="url" placeholder="来源链接 https://…（可选）" value="${esc(it.url || '')}" autocapitalize="off" spellcheck="false">
+    </div>`);
+  });
+  box.innerHTML = tabsHtml + (rows.length ? rows.join('') : `<div class="daily-empty">${filter === 'all' ? '还没有推荐条目，点下面「新增一条推荐」开始。' : '这个来源还没有条目，可以点「新增一条推荐」添加，或切回「全部」。'}</div>`);
+}
+function dailyDraftToFeed(){
+  const grouped = {};
+  DAILY_SOURCE_META.forEach(m => { grouped[m.id] = { id: m.id, name: m.name, sub: '', items: [] }; });
+  (DAILY_DRAFT.items || []).forEach(it => {
+    const title = String(it.title || '').trim();
+    if (!title) return;
+    const sid = it.source || 'douyin';
+    if (!grouped[sid]) grouped[sid] = { id: sid, name: dailySourceName(sid), sub: '手机编辑', items: [] };
+    const item = {
+      id: it.id || ('user-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      title,
+      author: String(it.author || '').trim(),
+      source: sid,
+      sourceName: grouped[sid].name,
+      category: it.category || '我的推荐',
+      reason: String(it.reason || '').trim(),
+      desc: it.desc || '',
+      url: dailySafeUrl(it.url),
+      edited: true
+    };
+    grouped[sid].items.push(item);
+  });
+  const sources = Object.keys(grouped).map(k => {
+    const s = grouped[k];
+    const orig = (DAILY_STATE.feed && DAILY_STATE.feed.sources || []).find(x => x.id === s.id);
+    return { id: s.id, name: s.name, sub: s.sub || (orig ? orig.sub : ''), items: s.items };
+  }).filter(s => s.items.length || (DAILY_SOURCE_META.some(m => m.id === s.id)));
+  return {
+    date: dailyTodayStr(),
+    updatedAt: new Date().toISOString(),
+    notes: DAILY_DRAFT.notes || (DAILY_STATE.feed && DAILY_STATE.feed.notes) || '',
+    sources
+  };
+}
+function dailySaveLocalDraft(){
+  const feed = dailyDraftToFeed();
+  dailyWriteJSON(DAILY_KEYS.local, feed);
+  DAILY_STATE.feed = feed;
+  DAILY_STATE.err = '';
+  renderDailySection();
+  return feed;
+}
+function dailyB64Unicode(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+async function dailyGithubPublish(feed, cfg){
+  const repo = String(cfg.repo || '').trim();
+  const branch = String(cfg.branch || 'main').trim();
+  const token = String(cfg.token || '').trim();
+  const path = 'data/daily-recommendations.json';
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('仓库格式应为 owner/repo');
+  if (!token) throw new Error('请先填写 GitHub Token');
+  const base = 'https://api.github.com/repos/' + repo + '/contents/' + path;
+  const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  let sha = null;
+  const getRes = await fetch(base + '?ref=' + encodeURIComponent(branch), { headers, cache: 'no-store' });
+  if (getRes.ok){
+    const gj = await getRes.json();
+    sha = gj.sha || null;
+  } else if (getRes.status === 404){
+    sha = null; // 文件还不存在则新建
+  } else if (getRes.status === 401 || getRes.status === 403){
+    throw new Error('Token 无效或没有读写权限（HTTP ' + getRes.status + '）');
+  } else {
+    throw new Error('读取云端文件失败（HTTP ' + getRes.status + '）');
+  }
+  const body = {
+    message: 'chore: edit daily recommendations from Shumai mobile ' + dailyTodayStr(),
+    content: dailyB64Unicode(JSON.stringify(feed, null, 2)),
+    branch
+  };
+  if (sha) body.sha = sha;
+  const putRes = await fetch(base, { method: 'PUT', headers, body: JSON.stringify(body) });
+  if (putRes.status === 401 || putRes.status === 403){
+    throw new Error('Token 没有写入权限（HTTP ' + putRes.status + '）');
+  }
+  if (putRes.status === 409){
+    throw new Error('云端文件刚被更新，请再点一次发布（HTTP 409）');
+  }
+  if (!putRes.ok){
+    let t = '';
+    try { t = await putRes.text(); } catch (e) {}
+    throw new Error('发布失败（HTTP ' + putRes.status + '）' + (t ? '：' + t.slice(0, 100) : ''));
+  }
+  return true;
+}
+
 function openLibrarySheet(){
   const groups = [
     { name: '中华传统典籍', sub: '四书五经·老庄·史学诗文，以及中医经典（神农本草经、伤寒论、金匮要略、难经、温病条辨、本草纲目）与堪舆文献（葬书、撼龙经、黄帝宅经、地理五诀）——附原文选段与历代注疏', list: BOOK_LIB.filter(L => (L.tags || []).indexOf('传统经典') >= 0) },
@@ -5204,6 +5693,7 @@ function goHome(){
   closeSheet();
   showView('home');
   renderHome();
+  renderDailySection();
   const sc = $('#homeScroll'); if (sc) sc.scrollTop = 0;
 }
 
@@ -6510,6 +7000,105 @@ document.addEventListener('click', e => {
   else if (act === 'jump-chapter'){ sendUserText('第' + (Number(el.dataset.idx) + 1) + '章'); }
   else if (act === 'quiz-opt'){ answerQuiz(el); }
   else if (act === 'quiz-new'){ newQuiz(); }
+  else if (act === 'daily-tab'){ DAILY_STATE.source = el.dataset.src || 'all'; renderDailySection(); }
+  else if (act === 'refresh-daily'){ loadDailyRecs(true).catch(() => {}); }
+  else if (act === 'edit-daily'){ openDailyEditSheet(); }
+  else if (act === 'daily-open'){ dailyOpenItem(el.dataset.src, el.dataset.id); }
+  else if (act === 'daily-read'){
+    const t = el.dataset.title || '';
+    closeSheet(true);
+    const inp = $('#bookSearch'); if (inp) inp.value = t;
+    const sc = $('#homeScroll'); if (sc) sc.scrollTop = 0;
+    if (t) runSearch(t);
+  }
+  else if (act === 'daily-edit-filter'){
+    DAILY_EDIT_FILTER = el.dataset.src || 'all';
+    renderDailyEditRows();
+    const box = $('#deRows'); if (box) box.scrollIntoView({ block: 'start' });
+  }
+  else if (act === 'daily-edit-add'){
+    if (!DAILY_DRAFT) openDailyEditSheet();
+    if (DAILY_DRAFT){
+      const sid = (DAILY_EDIT_FILTER && DAILY_EDIT_FILTER !== 'all') ? DAILY_EDIT_FILTER : ((DAILY_STATE.source && DAILY_STATE.source !== 'all') ? DAILY_STATE.source : 'douyin');
+      DAILY_DRAFT.items.push({ id: 'user-' + Date.now().toString(36), title: '', author: '', source: sid, sourceName: dailySourceName(sid), category: '我的推荐', reason: '', desc: '', url: '', edited: true });
+      renderDailyEditRows();
+      const rows = $$('.de-row'); const last = rows[rows.length - 1];
+      if (last){ try { last.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} const ti = last.querySelector('input[data-f="title"]'); if (ti) setTimeout(() => ti.focus(), 260); }
+      else { toast('已新增到「' + dailySourceName(sid) + '」'); }
+    }
+  }
+  else if (act === 'daily-edit-del'){
+    const row = el.closest('.de-row');
+    if (row && DAILY_DRAFT){
+      const i = Number(row.dataset.i);
+      DAILY_DRAFT.items.splice(i, 1);
+      renderDailyEditRows();
+    }
+  }
+  else if (act === 'daily-edit-save'){
+    if (!DAILY_DRAFT) return;
+    dailySaveLocalDraft();
+    closeSheet();
+    toast('已保存到本机');
+  }
+  else if (act === 'daily-edit-reset'){
+    try { localStorage.removeItem(DAILY_KEYS.local); } catch (e) {}
+    DAILY_STATE.feed = dailyReadJSON(DAILY_KEYS.cache) || dailyFallbackFeed();
+    closeSheet(true);
+    renderDailySection();
+    loadDailyRecs(true).catch(() => {});
+    toast('已恢复每日自动同步');
+  }
+  else if (act === 'daily-edit-publish'){
+    if (!DAILY_DRAFT) return;
+    const btn = el, msg = $('#deMsg');
+    const feed = dailySaveLocalDraft();
+    const oldCfg = dailyReadGhCfg();
+    const tokenVal = (($('#deGhToken') && $('#deGhToken').value) || '').trim();
+    const cfg = {
+      repo: ((($('#deGhRepo') && $('#deGhRepo').value) || '').trim()) || 'wanger1221/shumai-agent',
+      branch: ((($('#deGhBranch') && $('#deGhBranch').value) || '').trim()) || 'main',
+      token: tokenVal || oldCfg.token || ''
+    };
+    if (!cfg.token){
+      if (msg){ msg.className = 'de-msg err'; msg.textContent = '请先填写 GitHub Token（只需填一次，会保存在本机）。'; }
+      return;
+    }
+    dailyWriteJSON(DAILY_KEYS.gh, { repo: cfg.repo, branch: cfg.branch, token: cfg.token });
+    btn.disabled = true;
+    const oldTxt = btn.textContent;
+    btn.textContent = '正在发布…';
+    if (msg){ msg.className = 'de-msg'; msg.textContent = '正在写入 GitHub…'; }
+    (async () => {
+      try {
+        await dailyGithubPublish(feed, cfg);
+        if (msg){ msg.className = 'de-msg'; msg.textContent = '已发布成功：其他设备刷新后可见，每日自动更新也会保留你编辑的条目。'; }
+        toast('已发布到云端');
+      } catch (e) {
+        if (msg){ msg.className = 'de-msg err'; msg.textContent = (e && e.message) || '发布失败，请稍后再试'; }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    })();
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !t.classList || !DAILY_DRAFT) return;
+  const row = t.closest && t.closest('.de-row');
+  if (!row) return;
+  const f = t.dataset && t.dataset.f;
+  const it = DAILY_DRAFT.items[Number(row.dataset.i)];
+  if (it && f) it[f] = t.value;
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (!t || !t.classList || !t.classList.contains('de-src') || !DAILY_DRAFT) return;
+  const row = t.closest('.de-row');
+  if (!row) return;
+  const it = DAILY_DRAFT.items[Number(row.dataset.i)];
+  if (it){ it.source = t.value; it.sourceName = dailySourceName(t.value); }
 });
 
 $('#sendBtn').addEventListener('click', submitChat);
@@ -6519,6 +7108,7 @@ $('#chatInput').addEventListener('keydown', e => {
 window.addEventListener('resize', () => { /* 画布每帧自适应，无需处理 */ });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
+  loadDailyRecs(false).catch(() => {});
   if (activeJob && activeJob.status === 'done'){
     const b = S.books.find(x => x.id === activeJob.bookId);
     if (b){ presentDoneJob(activeJob, b); return; }
@@ -6534,6 +7124,8 @@ function init(){
   try { STORE.load(); } catch (e) { S.books = []; }
   try { loadMem(); } catch (e) { MEM = { notes: [], attempts: [] }; }
   renderHome();
+  renderDailySection();
+  loadDailyRecs(false).catch(() => { renderDailySection(); });
   bindSearch();
   renderQuickChips();
   resumeImportJob().catch(() => {});
