@@ -1,27 +1,12 @@
 {
-  "updatedAt": "2026-12-29T06:44:44+08:00",
-  "date": "2026-12-29",
+  "updatedAt": "2026-12-30T06:38:33+08:00",
+  "date": "2026-12-30",
   "sources": [
     {
       "id": "curated",
       "name": "好书推荐",
       "sub": "经典好书 · 每日精选（编辑整理）",
       "items": [
-        {
-          "id": "cur-原子习惯",
-          "title": "原子习惯",
-          "author": "詹姆斯·克利尔",
-          "source": "curated",
-          "sourceName": "好书推荐",
-          "category": "自我管理",
-          "reason": "好书推荐 · 自我管理 · 编辑精选",
-          "heat": "",
-          "desc": "微小习惯如何带来长期复利。",
-          "url": "https://book.douban.com/subject_search?search_text=%E5%8E%9F%E5%AD%90%E4%B9%A0%E6%83%AF",
-          "tags": [
-            "好书推荐"
-          ]
-        },
         {
           "id": "cur-反脆弱",
           "title": "反脆弱",
@@ -186,6 +171,21 @@
           "tags": [
             "好书推荐"
           ]
+        },
+        {
+          "id": "cur-动物农场",
+          "title": "动物农场",
+          "author": "乔治·奥威尔",
+          "source": "curated",
+          "sourceName": "好书推荐",
+          "category": "世界文学",
+          "reason": "好书推荐 · 世界文学 · 编辑精选",
+          "heat": "",
+          "desc": "用寓言审视权力与群体。",
+          "url": "https://book.douban.com/subject_search?search_text=%E5%8A%A8%E7%89%A9%E5%86%9C%E5%9C%BA",
+          "tags": [
+            "好书推荐"
+          ]
         }
       ]
     },
@@ -194,22 +194,6 @@
       "name": "抖音读书",
       "sub": "抖音读书热门 · 每日轮换",
       "items": [
-        {
-          "id": "dy-pool-我的母亲做保洁",
-          "title": "我的母亲做保洁",
-          "author": "张小满",
-          "source": "douyin",
-          "sourceName": "抖音",
-          "category": "抖音读书热门",
-          "reason": "抖音读书热门池 · 每日轮换：素人写作与母亲叙事，近两年话题度很高。",
-          "heat": "",
-          "desc": "素人写作与母亲叙事，近两年话题度很高。",
-          "url": "https://www.douyin.com/search/%E6%88%91%E7%9A%84%E6%AF%8D%E4%BA%B2%E5%81%9A%E4%BF%9D%E6%B4%81%20%E8%AF%BB%E4%B9%A6?type=general",
-          "tags": [
-            "每日轮换"
-          ],
-          "edited": false
-        },
         {
           "id": "dy-pool-少年世界史",
           "title": "少年世界史",
@@ -353,6 +337,185 @@
             "每日轮换"
           ],
           "edited": false
+        },
+        {
+          "id": "dy-pool-悉达多",
+          "title": "悉达多",
+          "author": "赫尔曼·黑塞",
+          "source": "douyin",
+          "sourceName": "抖音",
+          "category": "抖音读书热门",
+          "reason": "抖音读书热门池 · 每日轮换：自我探索主题的短片热门书。",
+          "heat": "",
+          "desc": "自我探索主题的短片热门书。",
+          "url": "https://www.douyin.com/search/%E6%82%89%E8%BE%BE%E5%A4%9A%20%E8%AF%BB%E4%B9%A6?type=general",
+          "tags": [
+            "每日轮换"
+          ],
+          "edited": false
+        }
+      ]
+    },
+    {
+      "id": "douban",
+      "name": "豆瓣",
+      "sub": "豆瓣读书 Top250",
+      "items": [
+        {
+          "id": "db-1007305",
+          "title": "红楼梦",
+          "author": "(清)曹雪芹",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 1 名 · 评分 9.7",
+          "heat": "9.7",
+          "desc": "(清)曹雪芹 / 人民文学出版社 / 1982-3 / 59.70元",
+          "url": "https://book.douban.com/subject/1007305/",
+          "tags": []
+        },
+        {
+          "id": "db-4913064",
+          "title": "活着",
+          "author": "余华",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 2 名 · 评分 9.4",
+          "heat": "9.4",
+          "desc": "余华 / 作家出版社 / 2012-8 / 28.00元",
+          "url": "https://book.douban.com/subject/4913064/",
+          "tags": []
+        },
+        {
+          "id": "db-24531956",
+          "title": "哈利·波特",
+          "author": "[英] J·K·罗琳",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 3 名 · 评分 9.7",
+          "heat": "9.7",
+          "desc": "[英] J·K·罗琳 / 苏农 / 人民文学出版社 / 2008-12 / 498.00元",
+          "url": "https://book.douban.com/subject/24531956/",
+          "tags": []
+        },
+        {
+          "id": "db-4820710",
+          "title": "1984",
+          "author": "[英] 乔治·奥威尔",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 4 名 · 评分 9.4",
+          "heat": "9.4",
+          "desc": "[英] 乔治·奥威尔 / 刘绍铭 / 北京十月文艺出版社 / 2010-4 / 28.00",
+          "url": "https://book.douban.com/subject/4820710/",
+          "tags": []
+        },
+        {
+          "id": "db-6518605",
+          "title": "三体全集",
+          "author": "刘慈欣",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 5 名 · 评分 9.5",
+          "heat": "9.5",
+          "desc": "刘慈欣 / 重庆出版社 / 2012-1 / 168.00元",
+          "url": "https://book.douban.com/subject/6518605/",
+          "tags": []
+        },
+        {
+          "id": "db-6082808",
+          "title": "百年孤独",
+          "author": "[哥伦比亚] 加西亚·马尔克斯",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 6 名 · 评分 9.3",
+          "heat": "9.3",
+          "desc": "[哥伦比亚] 加西亚·马尔克斯 / 范晔 / 南海出版公司 / 2011-6 / 39.50元",
+          "url": "https://book.douban.com/subject/6082808/",
+          "tags": []
+        },
+        {
+          "id": "db-1068920",
+          "title": "飘",
+          "author": "[美] 玛格丽特·米切尔",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 7 名 · 评分 9.3",
+          "heat": "9.3",
+          "desc": "[美] 玛格丽特·米切尔 / 李美华 / 译林出版社 / 2000-9 / 40.00元",
+          "url": "https://book.douban.com/subject/1068920/",
+          "tags": []
+        },
+        {
+          "id": "db-2035179",
+          "title": "动物农场",
+          "author": "[英] 乔治·奥威尔",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 8 名 · 评分 9.3",
+          "heat": "9.3",
+          "desc": "[英] 乔治·奥威尔 / 荣如德 / 上海译文出版社 / 2007-3 / 10.00元",
+          "url": "https://book.douban.com/subject/2035179/",
+          "tags": []
+        },
+        {
+          "id": "db-27614904",
+          "title": "房思琪的初恋乐园",
+          "author": "林奕含",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 9 名 · 评分 9.2",
+          "heat": "9.2",
+          "desc": "林奕含 / 北京联合出版公司 / 2018-2 / 45.00元",
+          "url": "https://book.douban.com/subject/27614904/",
+          "tags": []
+        },
+        {
+          "id": "db-1019568",
+          "title": "三国演义（全二册）",
+          "author": "[明] 罗贯中",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 10 名 · 评分 9.3",
+          "heat": "9.3",
+          "desc": "[明] 罗贯中 / 人民文学出版社 / 1998-05 / 39.50元",
+          "url": "https://book.douban.com/subject/1019568/",
+          "tags": []
+        },
+        {
+          "id": "db-1040211",
+          "title": "福尔摩斯探案全集",
+          "author": "[英] 阿·柯南道尔",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 11 名 · 评分 9.3",
+          "heat": "9.3",
+          "desc": "[英] 阿·柯南道尔 / 丁钟华 等 / 群众出版社 / 1981-8 / 53.00元/68.00元",
+          "url": "https://book.douban.com/subject/1040211/",
+          "tags": []
+        },
+        {
+          "id": "db-20424526",
+          "title": "邓小平时代",
+          "author": "[美] 傅高义",
+          "source": "douban",
+          "sourceName": "豆瓣",
+          "category": "豆瓣 Top250",
+          "reason": "豆瓣读书 Top250 第 12 名 · 评分 9.4",
+          "heat": "9.4",
+          "desc": "[美] 傅高义 / 冯克利 / 生活·读书·新知三联书店 / 2013-1-18 / 88.00元",
+          "url": "https://book.douban.com/subject/20424526/",
+          "tags": []
         }
       ]
     }
