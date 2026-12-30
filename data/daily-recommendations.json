@@ -1,27 +1,12 @@
 {
-  "updatedAt": "2026-12-30T06:38:33+08:00",
-  "date": "2026-12-30",
+  "updatedAt": "2026-12-31T06:42:07+08:00",
+  "date": "2026-12-31",
   "sources": [
     {
       "id": "curated",
       "name": "好书推荐",
       "sub": "经典好书 · 每日精选（编辑整理）",
       "items": [
-        {
-          "id": "cur-反脆弱",
-          "title": "反脆弱",
-          "author": "纳西姆·塔勒布",
-          "source": "curated",
-          "sourceName": "好书推荐",
-          "category": "思维",
-          "reason": "好书推荐 · 思维 · 编辑精选",
-          "heat": "",
-          "desc": "从不确定性中受益的思维方式。",
-          "url": "https://book.douban.com/subject_search?search_text=%E5%8F%8D%E8%84%86%E5%BC%B1",
-          "tags": [
-            "好书推荐"
-          ]
-        },
         {
           "id": "cur-论语",
           "title": "论语",
@@ -186,6 +171,21 @@
           "tags": [
             "好书推荐"
           ]
+        },
+        {
+          "id": "cur-置身事内",
+          "title": "置身事内",
+          "author": "兰小欢",
+          "source": "curated",
+          "sourceName": "好书推荐",
+          "category": "社科经济",
+          "reason": "好书推荐 · 社科经济 · 编辑精选",
+          "heat": "",
+          "desc": "理解地方政府与中国经济的通俗读本。",
+          "url": "https://book.douban.com/subject_search?search_text=%E7%BD%AE%E8%BA%AB%E4%BA%8B%E5%86%85",
+          "tags": [
+            "好书推荐"
+          ]
         }
       ]
     },
@@ -194,22 +194,6 @@
       "name": "抖音读书",
       "sub": "抖音读书热门 · 每日轮换",
       "items": [
-        {
-          "id": "dy-pool-少年世界史",
-          "title": "少年世界史",
-          "author": "押沙龙",
-          "source": "douyin",
-          "sourceName": "抖音",
-          "category": "抖音读书热门",
-          "reason": "抖音读书热门池 · 每日轮换：董宇辉直播间推荐，青少年世界史入门。",
-          "heat": "",
-          "desc": "董宇辉直播间推荐，青少年世界史入门。",
-          "url": "https://www.douyin.com/search/%E5%B0%91%E5%B9%B4%E4%B8%96%E7%95%8C%E5%8F%B2%20%E8%AF%BB%E4%B9%A6?type=general",
-          "tags": [
-            "每日轮换"
-          ],
-          "edited": false
-        },
         {
           "id": "dy-pool-暗夜星河人物志",
           "title": "暗夜星河：人物志",
@@ -349,6 +333,22 @@
           "heat": "",
           "desc": "自我探索主题的短片热门书。",
           "url": "https://www.douyin.com/search/%E6%82%89%E8%BE%BE%E5%A4%9A%20%E8%AF%BB%E4%B9%A6?type=general",
+          "tags": [
+            "每日轮换"
+          ],
+          "edited": false
+        },
+        {
+          "id": "dy-pool-小王子",
+          "title": "小王子",
+          "author": "安托万·德·圣-埃克苏佩里",
+          "source": "douyin",
+          "sourceName": "抖音",
+          "category": "抖音读书热门",
+          "reason": "抖音读书热门池 · 每日轮换：成人童话经典，短视频金句高频出处。",
+          "heat": "",
+          "desc": "成人童话经典，短视频金句高频出处。",
+          "url": "https://www.douyin.com/search/%E5%B0%8F%E7%8E%8B%E5%AD%90%20%E8%AF%BB%E4%B9%A6?type=general",
           "tags": [
             "每日轮换"
           ],
