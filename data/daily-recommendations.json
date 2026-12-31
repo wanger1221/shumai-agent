@@ -1,27 +1,12 @@
 {
-  "updatedAt": "2026-12-31T06:42:07+08:00",
-  "date": "2026-12-31",
+  "updatedAt": "2027-01-01T06:39:38+08:00",
+  "date": "2027-01-01",
   "sources": [
     {
       "id": "curated",
       "name": "好书推荐",
       "sub": "经典好书 · 每日精选（编辑整理）",
       "items": [
-        {
-          "id": "cur-论语",
-          "title": "论语",
-          "author": "孔子及弟子",
-          "source": "curated",
-          "sourceName": "好书推荐",
-          "category": "传统经典",
-          "reason": "好书推荐 · 传统经典 · 编辑精选",
-          "heat": "",
-          "desc": "儒家思想的原点，附历代注疏。",
-          "url": "https://book.douban.com/subject_search?search_text=%E8%AE%BA%E8%AF%AD",
-          "tags": [
-            "好书推荐"
-          ]
-        },
         {
           "id": "cur-道德经",
           "title": "道德经",
@@ -186,6 +171,21 @@
           "tags": [
             "好书推荐"
           ]
+        },
+        {
+          "id": "cur-被讨厌的勇气",
+          "title": "被讨厌的勇气",
+          "author": "岸见一郎 / 古贺史健",
+          "source": "curated",
+          "sourceName": "好书推荐",
+          "category": "心理成长",
+          "reason": "好书推荐 · 心理成长 · 编辑精选",
+          "heat": "",
+          "desc": "阿德勒心理学的对话体入门。",
+          "url": "https://book.douban.com/subject_search?search_text=%E8%A2%AB%E8%AE%A8%E5%8E%8C%E7%9A%84%E5%8B%87%E6%B0%94",
+          "tags": [
+            "好书推荐"
+          ]
         }
       ]
     },
@@ -194,22 +194,6 @@
       "name": "抖音读书",
       "sub": "抖音读书热门 · 每日轮换",
       "items": [
-        {
-          "id": "dy-pool-暗夜星河人物志",
-          "title": "暗夜星河：人物志",
-          "author": "王小窗",
-          "source": "douyin",
-          "sourceName": "抖音",
-          "category": "抖音读书热门",
-          "reason": "抖音读书热门池 · 每日轮换：抖音创作者出书代表，晚清到民国人物命运。",
-          "heat": "",
-          "desc": "抖音创作者出书代表，晚清到民国人物命运。",
-          "url": "https://www.douyin.com/search/%E6%9A%97%E5%A4%9C%E6%98%9F%E6%B2%B3%EF%BC%9A%E4%BA%BA%E7%89%A9%E5%BF%97%20%E8%AF%BB%E4%B9%A6?type=general",
-          "tags": [
-            "每日轮换"
-          ],
-          "edited": false
-        },
         {
           "id": "dy-pool-重返狼群",
           "title": "重返狼群",
@@ -349,6 +333,22 @@
           "heat": "",
           "desc": "成人童话经典，短视频金句高频出处。",
           "url": "https://www.douyin.com/search/%E5%B0%8F%E7%8E%8B%E5%AD%90%20%E8%AF%BB%E4%B9%A6?type=general",
+          "tags": [
+            "每日轮换"
+          ],
+          "edited": false
+        },
+        {
+          "id": "dy-pool-围城",
+          "title": "围城",
+          "author": "钱锺书",
+          "source": "douyin",
+          "sourceName": "抖音",
+          "category": "抖音读书热门",
+          "reason": "抖音读书热门池 · 每日轮换：婚姻与人生话题的文学常青树。",
+          "heat": "",
+          "desc": "婚姻与人生话题的文学常青树。",
+          "url": "https://www.douyin.com/search/%E5%9B%B4%E5%9F%8E%20%E8%AF%BB%E4%B9%A6?type=general",
           "tags": [
             "每日轮换"
           ],
