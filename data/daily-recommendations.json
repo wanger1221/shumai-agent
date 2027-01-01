@@ -1,27 +1,12 @@
 {
-  "updatedAt": "2027-01-01T06:39:38+08:00",
-  "date": "2027-01-01",
+  "updatedAt": "2027-01-02T06:38:06+08:00",
+  "date": "2027-01-02",
   "sources": [
     {
       "id": "curated",
       "name": "好书推荐",
       "sub": "经典好书 · 每日精选（编辑整理）",
       "items": [
-        {
-          "id": "cur-道德经",
-          "title": "道德经",
-          "author": "老子",
-          "source": "curated",
-          "sourceName": "好书推荐",
-          "category": "传统经典",
-          "reason": "好书推荐 · 传统经典 · 编辑精选",
-          "heat": "",
-          "desc": "五千言里的自然、无为与处世智慧。",
-          "url": "https://book.douban.com/subject_search?search_text=%E9%81%93%E5%BE%B7%E7%BB%8F",
-          "tags": [
-            "好书推荐"
-          ]
-        },
         {
           "id": "cur-庄子内篇",
           "title": "庄子·内篇",
@@ -186,6 +171,21 @@
           "tags": [
             "好书推荐"
           ]
+        },
+        {
+          "id": "cur-蛤蟆先生去看心理医生",
+          "title": "蛤蟆先生去看心理医生",
+          "author": "罗伯特·戴博德",
+          "source": "curated",
+          "sourceName": "好书推荐",
+          "category": "心理成长",
+          "reason": "好书推荐 · 心理成长 · 编辑精选",
+          "heat": "",
+          "desc": "用故事讲清心理咨询与自我成长。",
+          "url": "https://book.douban.com/subject_search?search_text=%E8%9B%A4%E8%9F%86%E5%85%88%E7%94%9F%E5%8E%BB%E7%9C%8B%E5%BF%83%E7%90%86%E5%8C%BB%E7%94%9F",
+          "tags": [
+            "好书推荐"
+          ]
         }
       ]
     },
@@ -194,22 +194,6 @@
       "name": "抖音读书",
       "sub": "抖音读书热门 · 每日轮换",
       "items": [
-        {
-          "id": "dy-pool-重返狼群",
-          "title": "重返狼群",
-          "author": "李微漪",
-          "source": "douyin",
-          "sourceName": "抖音",
-          "category": "抖音读书热门",
-          "reason": "抖音读书热门池 · 每日轮换：纪录片解读出圈后再度翻红的人与狼故事。",
-          "heat": "",
-          "desc": "纪录片解读出圈后再度翻红的人与狼故事。",
-          "url": "https://www.douyin.com/search/%E9%87%8D%E8%BF%94%E7%8B%BC%E7%BE%A4%20%E8%AF%BB%E4%B9%A6?type=general",
-          "tags": [
-            "每日轮换"
-          ],
-          "edited": false
-        },
         {
           "id": "dy-pool-苏东坡传",
           "title": "苏东坡传",
@@ -349,6 +333,22 @@
           "heat": "",
           "desc": "婚姻与人生话题的文学常青树。",
           "url": "https://www.douyin.com/search/%E5%9B%B4%E5%9F%8E%20%E8%AF%BB%E4%B9%A6?type=general",
+          "tags": [
+            "每日轮换"
+          ],
+          "edited": false
+        },
+        {
+          "id": "dy-pool-我与地坛",
+          "title": "我与地坛",
+          "author": "史铁生",
+          "source": "douyin",
+          "sourceName": "抖音",
+          "category": "抖音读书热门",
+          "reason": "抖音读书热门池 · 每日轮换：生命与亲情主题，短视频朗读常客。",
+          "heat": "",
+          "desc": "生命与亲情主题，短视频朗读常客。",
+          "url": "https://www.douyin.com/search/%E6%88%91%E4%B8%8E%E5%9C%B0%E5%9D%9B%20%E8%AF%BB%E4%B9%A6?type=general",
           "tags": [
             "每日轮换"
           ],
