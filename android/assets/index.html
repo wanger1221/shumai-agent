@@ -84,6 +84,9 @@ button{cursor:pointer}
 .daily-main em{display:block;font-style:normal;font-size:11.5px;color:var(--green);margin-top:4px;line-height:1.55;word-break:break-word}
 .daily-badge{display:inline-block;font-size:10px;font-style:normal;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--gold-soft);color:#87621F;margin-left:5px;vertical-align:1px;white-space:nowrap}
 .daily-go{flex:none;color:var(--ink-3);font-size:17px;align-self:center;line-height:1}
+.daily-quick{flex:none;align-self:center;border:1px solid rgba(31,97,78,.28);background:var(--green-soft);color:var(--green);border-radius:99px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.25}
+.daily-quick.in{background:#FFFDF7;border-color:var(--line);color:var(--ink-3);font-weight:600}
+.daily-quick:active{transform:scale(.94)}
 .daily-empty{padding:16px 8px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7}
 .daily-foot{font-size:10.5px;color:var(--ink-3);line-height:1.65;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
 .daily-item.sel{border-color:var(--green);background:#F2F8F4}
@@ -590,7 +593,7 @@ button{cursor:pointer}
       <div id="demoList" class="demo-list"></div>
 
       <div id="shelfWrap" class="shelf-wrap hidden">
-        <div class="sec-head"><span>我的书架</span><i id="shelfCount"></i></div>
+        <div class="sec-head"><span>我的书库</span><i id="shelfCount"></i></div>
         <div id="shelfList" class="shelf-list"></div>
       </div>
 
@@ -665,7 +668,7 @@ button{cursor:pointer}
       id: reqId,
       method: 'ui/initialize',
       params: {
-        appInfo: { name: '书脉·读书智能体', version: '1.4.5' },
+        appInfo: { name: '书脉·读书智能体', version: '1.4.6' },
         appCapabilities: { availableDisplayModes: ['fullscreen'] },
         protocolVersion: '2026-01-26'
       }
@@ -5187,7 +5190,7 @@ function openAppPermSheet(){
       ${row('daily', '每日好书推荐自动同步', '每天启动时从 GitHub 拉取最新好书推荐；关闭后只看本机缓存')}
       ${row('llm', '大模型 / 智能体', '允许向你自己配置的大模型接口发送请求（API Key 只在本机）')}
       ${row('autoResume', '后台续读与重开直达', '允许上传 / 扫描件在后台继续读取，重开应用后自动恢复任务')}
-      ${row('saveLocal', '本地保存书架与笔记', '允许把书架、想读书单、读书记忆保存在本机')}
+      ${row('saveLocal', '本地保存书架与笔记', '允许把书架、书库待读、读书记忆保存在本机')}
       <div class="perm-note">🌐 系统权限说明：书脉安卓版只申请「网络」权限；文件通过手机系统文件选择器读取，不需要存储或相册权限。当前环境：${hasNative ? '安卓安装包（可直接跳系统设置）' : '浏览器 / H5（系统权限请到手机系统设置或浏览器设置里改）'}。</div>
       <button class="btn-soft" type="button" data-act="open-system-perms" style="width:100%;margin-bottom:12px">${hasNative ? '打开手机系统应用权限设置' : '查看如何更改系统权限'}</button>
       <div class="de-cloud" style="margin-top:0">
@@ -5247,7 +5250,7 @@ function wishDel(id){
   if (i < 0) return;
   const w = WISH[i];
   if (pendingWishDel && pendingWishDel.id === id && Date.now() - pendingWishDel.at < 3200){
-    WISH.splice(i, 1); pendingWishDel = null; saveWish(); renderHome(); toast('已从想读清单移除《' + w.title + '》');
+    WISH.splice(i, 1); pendingWishDel = null; saveWish(); renderHome(); toast('已从书库移除《' + w.title + '》');
   } else { pendingWishDel = { id, at: Date.now() }; toast('再点一次删除，确认移除《' + w.title + '》'); }
 }
 let pendingWishDel = null;
@@ -5461,14 +5464,14 @@ function renderDailySection(){
           ${metaLine ? `<i>${esc(metaLine)}</i>` : ''}
           ${showDesc ? `<em>${esc(desc.slice(0, 120))}</em>` : ''}
         </span>
-        ${selectMode ? '' : '<span class="daily-go">›</span>'}
+        ${selectMode ? '' : `<span class="daily-quick ${dailyLibraryState(it).in ? 'in' : ''}" data-act="daily-quick-add" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">${dailyLibraryState(it).in ? '✓ 已在书库' : '＋ 书库'}</span><span class="daily-go">›</span>`}
       </button>`;
     }).join('');
   }
   if (footEl){
     const editedCount = sources.reduce((n, s) => n + (s.items || []).filter(x => x.edited).length, 0);
     const note = (DAILY_STATE.err ? DAILY_STATE.err + '。' : '') +
-      '只收经典与口碑好书 · 来源：好书推荐（编辑精选）/ 抖音读书 / 豆瓣 Top250 / 当当文学榜 · 点「选书」勾选后可批量加入书库' +
+      '只收经典与口碑好书 · 来源：好书推荐（编辑精选）/ 抖音读书 / 豆瓣 Top250 / 当当文学榜 · 每行点「＋ 书库」单本加入，或点「选书」勾选多本后批量加入我的书库' +
       (editedCount ? ('（已编辑 ' + editedCount + ' 条）') : '') + '。';
     footEl.textContent = note;
   }
@@ -5511,6 +5514,13 @@ function dailyMatchBook(it){
   if (mine) return { type: 'book', b: mine };
   return null;
 }
+function dailyLibraryState(it){
+  const k = dailyNorm(it && it.title);
+  if (!k) return { in: false };
+  if ((S.books || []).some(b => dailyNorm(b.title) === k)) return { in: true, where: 'book' };
+  if (WISH.some(x => dailyNorm(x.title) === k)) return { in: true, where: 'wish' };
+  return { in: false };
+}
 function dailyVisibleRows(){
   const feed = dailyCurrentFeed();
   const sources = feed.sources || [];
@@ -5551,8 +5561,8 @@ function dailyAddToLibrary(items){
   saveWish();
   renderHome();
   const parts = [];
-  if (bookCount) parts.push(bookCount + ' 本好书已加入书架');
-  if (wishCount) parts.push(wishCount + ' 本加入想读清单');
+  if (bookCount) parts.push(bookCount + ' 本已加入书库，可直接精读');
+  if (wishCount) parts.push(wishCount + ' 本已加入书库（待读）');
   if (existed) parts.push(existed + ' 本已在书库');
   return parts.join('，') || '没有可加入的书';
 }
@@ -5577,11 +5587,11 @@ function dailyOpenItem(srcId, id){
       ${it.reason ? `<div class="quote-item" style="margin-top:0">${esc(it.reason)}</div>` : ''}
       ${it.desc ? `<p style="font-size:13px;line-height:1.8;color:var(--ink-2);margin:10px 0 0">${esc(it.desc)}</p>` : ''}
       <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
-        <button class="btn-soft" type="button" data-act="daily-add-one" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">＋ 加入书库（想读）</button>
+        <button class="btn-soft" type="button" data-act="daily-add-one" data-src="${esc(s.id)}" data-id="${esc(it.id || '')}">＋ 加入我的书库</button>
         <button class="btn-soft ghost" type="button" data-act="daily-read" data-title="${esc(it.title)}">让书脉联网找这本书</button>
         ${url ? `<a class="btn-soft ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:block">去${esc(s.name)}看看</a>` : ''}
       </div>
-      <p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:12px 2px 0">加入书库后会出现在首页「我的书架 · 想读」；书脉会先查内置书库和联网简介，找不到可上传它的 PDF / 扫描件 / DOC，读完给你完整脉络。</p>
+      <p style="font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:12px 2px 0">加入后出现在首页「我的书库」：内置书库有的直接打开精读，其余先进入待读，点「阅读」会联网生成速读结果；找不到可上传它的 PDF / 扫描件 / DOC，读完给你完整脉络。</p>
       <div style="height:10px"></div>
     </div>`, { cls: 'mid' });
 }
@@ -5838,7 +5848,14 @@ async function runSearch(qRaw){
     b.online = true; b.source = intro.source; b.id = 'web-' + Date.now().toString(36);
     b.note = '书库暂未收录《' + q + '》：以下报告基于 ' + intro.source + ' 的书籍简介生成，适合先了解大意；想要完整脉络，可点右上角「＋」导入这本书的 PDF / 扫描件 / DOC / TXT。';
     S.books.unshift(b); if (S.books.length > 12) S.books = S.books.slice(0, 12);
+    // 已从「我的书库 · 待读」读完的，自动转为已精读
+    try {
+      const wk = dailyNorm(b.title || q);
+      const wi = WISH.findIndex(x => dailyNorm(x.title) === wk);
+      if (wi >= 0){ WISH.splice(wi, 1); saveWish(); }
+    } catch (e) {}
     STORE.save();
+    renderHome();
     openBook(b);
     return;
   }
@@ -5868,7 +5885,7 @@ function renderHome(){
   const wrap = $('#shelfWrap');
   if (S.books.length || WISH.length){
     wrap.classList.remove('hidden');
-    $('#shelfCount').textContent = (S.books.length ? S.books.length + ' 本' : '') + (WISH.length ? (S.books.length ? ' · ' : '') + '想读 ' + WISH.length : '');
+    $('#shelfCount').textContent = '共 ' + (S.books.length + WISH.length) + ' 本' + (WISH.length ? ' · 待读 ' + WISH.length : '');
     let shelfHtml = S.books.map(b => `
       <div class="shelf-item">
         ${coverHTML(b)}
@@ -5880,14 +5897,14 @@ function renderHome(){
         <button class="shelf-del" type="button" data-act="del-book" data-id="${esc(b.id)}" aria-label="移出书架">${ICON.trash}</button>
       </div>`).join('');
     if (WISH.length){
-      shelfHtml += `<div class="shelf-sub-head">想读清单 · ${WISH.length} 本（加入书库但还没精读的）</div>` + WISH.map(w => `
+      shelfHtml += `<div class="shelf-sub-head">我的书库 · 待读 ${WISH.length} 本（已加入书库，点「阅读」开始速读）</div>` + WISH.map(w => `
         <div class="wish-item">
           <div class="wish-main">
             <b>《${esc(w.title)}》</b>
             <i>${esc([w.author, w.reason].filter(Boolean).join(' · ').slice(0, 90))}</i>
           </div>
-          <button class="shelf-open" type="button" data-act="wish-open" data-id="${esc(w.id)}">找书</button>
-          <button class="shelf-del" type="button" data-act="wish-del" data-id="${esc(w.id)}" aria-label="移出想读">${ICON.trash}</button>
+          <button class="shelf-open" type="button" data-act="wish-open" data-id="${esc(w.id)}">阅读</button>
+          <button class="shelf-del" type="button" data-act="wish-del" data-id="${esc(w.id)}" aria-label="移出书库">${ICON.trash}</button>
         </div>`).join('');
     }
     $('#shelfList').innerHTML = shelfHtml;
@@ -7372,8 +7389,15 @@ document.addEventListener('click', e => {
   else if (act === 'open-demo'){ const d = DEMO_BOOKS.find(x => x.id === el.dataset.id); if (d) openDemo(d); }
   else if (act === 'open-shelf'){ const b = S.books.find(x => x.id === el.dataset.id); if (b) openBook(b); }
   else if (act === 'wish-open'){
-    const w = WISH.find(x => x.id === el.dataset.id);
-    if (w){ const inp = $('#bookSearch'); if (inp) inp.value = w.title; const sc = $('#homeScroll'); if (sc) sc.scrollTop = 0; runSearch(w.title); }
+    const idx = WISH.findIndex(x => x.id === el.dataset.id);
+    const w = idx >= 0 ? WISH[idx] : null;
+    if (w){
+      const hits = libMatch(w.title);
+      if (hits.length){ WISH.splice(idx, 1); saveWish(); renderHome(); }
+      const inp = $('#bookSearch'); if (inp) inp.value = w.title;
+      const sc = $('#homeScroll'); if (sc) sc.scrollTop = 0;
+      runSearch(w.title);
+    }
   }
   else if (act === 'wish-del'){ wishDel(el.dataset.id); }
   else if (act === 'open-lib'){ const L = BOOK_LIB.find(x => x.id === el.dataset.id); if (L) openLibBook(L); }
@@ -7426,6 +7450,15 @@ document.addEventListener('click', e => {
     if (!it) return;
     const msg = dailyAddToLibrary([{ it: it }]);
     closeSheet(true);
+    renderDailySection();
+    toast(msg);
+  }
+  else if (act === 'daily-quick-add'){
+    const it = dailyFindItem(el.dataset.src, el.dataset.id);
+    if (!it) return;
+    if (dailyLibraryState(it).in){ toast('《' + it.title + '》已在书库里了'); return; }
+    const msg = dailyAddToLibrary([{ it: it }]);
+    renderDailySection();
     toast(msg);
   }
   else if (act === 'edit-daily'){ openDailyEditSheet(); }
